@@ -111,7 +111,13 @@ public:
 	virtual int				DrawOverriddenViewmodel( C_BaseViewModel *pViewmodel, int flags );
 
 	// Attachments
-	bool					WantsToOverrideViewmodelAttachments( void ) { return (m_hViewmodelAttachment != NULL); }
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	bool WantsToOverrideViewmodelAttachments( void );
+	C_BaseAnimating *GetViewmodelAttachmentSource();
+#ifdef TF_CLIENT_DLL
+	void UpdateClassHands( C_BaseViewModel *pViewmodel );
+#endif
 	virtual int				LookupAttachment( const char *pAttachmentName );
 	virtual bool			GetAttachment( const char *szName, Vector &absOrigin ) { return BaseClass::GetAttachment(szName,absOrigin); }
 	virtual bool			GetAttachment( const char *szName, Vector &absOrigin, QAngle &absAngles ) { return BaseClass::GetAttachment(szName,absOrigin,absAngles); }

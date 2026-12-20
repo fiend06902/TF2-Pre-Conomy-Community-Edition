@@ -9,6 +9,11 @@
 #include "vgui/ILocalize.h"
 #include "tier3/tier3.h"
 
+// VVIS CHANGED/ADDED :3
+// CLASS HANDS / ATTACH_TO_HANDS 2
+#include "activitylist.h"
+#include "animation.h"
+
 #if defined( CLIENT_DLL )
 #define UTIL_VarArgs VarArgs
 
@@ -27,8 +32,6 @@
 #endif
 
 #else // defined( CLIENT_DLL )
-
-#include "activitylist.h"
 
 #if defined(TF_DLL)
 #include "tf_player.h"
@@ -336,6 +339,30 @@ Activity CEconEntity::TranslateViewmodelHandActivity( Activity actBase )
 	if ( pItem && pItem->IsValid() )
 	{
 		GameItemDefinition_t *pStaticData = pItem->GetStaticData();
+		// VVIS CHANGED/ADDED :3
+		// CLASS HANDS / ATTACH_TO_HANDS 2
+#if defined( TF_DLL ) || defined( TF_CLIENT_DLL )
+		if ( pStaticData && pStaticData->ShouldAttachClassHands() )
+		{
+			CBaseCombatWeapon *pWeapon = MyCombatWeaponPointer();
+			if ( pWeapon && ( actBase == ACT_RELOAD_START || actBase == ACT_RELOAD_FINISH ) )
+			{
+				const Activity activity = actBase == ACT_RELOAD_START ? ACT_VM_RELOAD_START : ACT_VM_RELOAD_FINISH;
+				MDLCACHE_CRITICAL_SECTION();
+				const char *pszModel = pWeapon->GetViewModel();
+				const int iModel = pszModel && *pszModel ? modelinfo->GetModelIndex( pszModel ) : -1;
+				const model_t *pModel = iModel >= 0 ? modelinfo->GetModel( iModel ) : NULL;
+				studiohdr_t *pHeader = pModel ? modelinfo->GetStudiomodel( pModel ) : NULL;
+				if ( pHeader )
+				{
+					CStudioHdr studioHdr( pHeader, mdlcache );
+					if ( ::SelectWeightedSequence( &studioHdr, activity ) >= 0 )
+						return activity;
+				}
+			}
+			return actBase;
+		}
+#endif
 		if ( pStaticData && pStaticData->ShouldAttachToHands() )
 		{
 			return TranslateViewmodelHandActivityInternal(actBase);
@@ -396,7 +423,9 @@ void CEconEntity::UpdateModelToClass( void )
 	const char *pszModel = NULL;
 
 	// If we attach to hands, we need to use the hand models
-	if ( pItem->GetStaticData()->ShouldAttachToHands() )
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	if ( pItem->GetStaticData()->ShouldAttachToHands() && !pItem->GetStaticData()->ShouldAttachClassHands() )
 	{
 		pszModel = pPlayer->GetPlayerClass()->GetHandModelName( 0 );
 	}
@@ -857,6 +886,14 @@ bool C_ViewmodelAttachmentModel::OnPostInternalDrawModel( ClientModelRenderInfo_
 	if ( !m_hOuter->GetAttributeContainer()->GetItem() )
 		return true;
 
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+#ifdef TF_CLIENT_DLL
+	const CEconItemView *pItem = m_hOuter->GetAttributeContainer()->GetItem();
+	if ( pItem->IsValid() && pItem->GetStaticData()->ShouldAttachClassHands() )
+		return true;
+#endif
+
 	DrawEconEntityAttachedModels( this, GetOuter(), pInfo, kAttachedModelDisplayFlag_ViewModel );
 	return true;
 }
@@ -885,6 +922,17 @@ int C_ViewmodelAttachmentModel::GetSkin( void )
 {
 	if ( m_hOuter != NULL )
 	{
+		// VVIS CHANGED/ADDED :3
+		// CLASS HANDS / ATTACH_TO_HANDS 2
+#ifdef TF_CLIENT_DLL
+		const CEconItemView *pHandsItem = m_hOuter->GetAttributeContainer()->GetItem();
+		if ( pHandsItem->IsValid() && pHandsItem->GetStaticData()->ShouldAttachClassHands() )
+		{
+			C_BaseEntity *pOwner = m_hOuter->GetOwnerEntity();
+			CStudioHdr *pHeader = GetModelPtr();
+			return pOwner && pOwner->GetTeamNumber() == TF_TEAM_BLUE && pHeader && pHeader->numskinfamilies() > 1 ? 1 : 0;
+		}
+#endif
 		CBaseCombatWeapon *pWeapon = m_hOuter->MyCombatWeaponPointer();
 
 		if ( pWeapon )
@@ -1075,6 +1123,13 @@ void CEconEntity::UpdateAttachmentModels( void )
 			}
 		}
 	}
+
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+#ifdef TF_CLIENT_DLL
+	if ( pItemDef && pItemDef->ShouldAttachClassHands() )
+		return; // Updated against the actual owning viewmodel when it is drawn.
+#endif
 
 	// Update the state of attachment models for this item
  	bool bItemNeedsAttachment = pItemDef && (pItemDef->ShouldAttachToHands() || pItemDef->ShouldAttachToHandsVMOnly());
@@ -1277,6 +1332,12 @@ bool CEconEntity::InternalFireEvent( const Vector& origin, const QAngle& angles,
 	switch( event )
 	{
 	case AE_CL_BODYGROUP_SET_VALUE_CMODEL_WPN:
+		// VVIS CHANGED/ADDED :3
+		// CLASS HANDS / ATTACH_TO_HANDS 2
+#ifdef TF_CLIENT_DLL
+		if ( !WantsToOverrideViewmodelAttachments() )
+			return false;
+#endif
 		if ( m_hViewmodelAttachment )
 		{
 			// Translate it into a set bodygroup event on our attached weapon
@@ -1792,17 +1853,100 @@ bool CEconEntity::ViewModel_IsUsingFBTexture( void )
 bool CEconEntity::IsOverridingViewmodel( void )
 {
 	bool bUseOverride = (GetTeamNumber() >= 0 && GetTeamNumber() < TEAM_VISUAL_SECTIONS) && m_MaterialOverrides[GetTeamNumber()].IsValid();
-	bUseOverride = bUseOverride || (m_hViewmodelAttachment != NULL) || ( m_AttributeManager.GetItem()->GetStaticData()->GetNumAttachedModels( GetTeamNumber() ) > 0 );
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	const CEconItemView *pItem = m_AttributeManager.GetItem();
+	if ( pItem && pItem->IsValid() )
+	{
+		const GameItemDefinition_t *pDefinition = pItem->GetStaticData();
+		bUseOverride = bUseOverride || pDefinition->GetNumAttachedModels( GetTeamNumber() ) > 0;
+#ifdef TF_CLIENT_DLL
+		bUseOverride = bUseOverride || pDefinition->ShouldAttachClassHands();
+#endif
+	}
+	bUseOverride = bUseOverride || m_hViewmodelAttachment != NULL;
 	return bUseOverride;
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
+// VVIS CHANGED/ADDED :3
+// CLASS HANDS / ATTACH_TO_HANDS 2
+#if defined( TF_CLIENT_DLL ) && !defined( DOTA_DLL )
+void CEconEntity::UpdateClassHands( C_BaseViewModel *pViewmodel )
+{
+	CTFPlayer *pPlayer = ToTFPlayer( pViewmodel->GetOwner() );
+	int iHandModelIndex = 0;
+	if ( pPlayer )
+	{
+		CALL_ATTRIB_HOOK_FLOAT_ON_OTHER( pPlayer, iHandModelIndex, wrench_builds_minisentry );
+	}
+	const char *pszHands = pPlayer ? pPlayer->GetPlayerClass()->GetHandModelName( iHandModelIndex ) : NULL;
+	const int iHandsModel = pszHands && *pszHands ? modelinfo->GetModelIndex( pszHands ) : -1;
+
+	if ( m_hViewmodelAttachment && ( m_hViewmodelAttachment->GetModelIndex() != iHandsModel ||
+		 m_hViewmodelAttachment->GetMoveParent() != pViewmodel ) )
+	{
+		m_hViewmodelAttachment->Release();
+		m_hViewmodelAttachment = NULL;
+	}
+
+	if ( !m_hViewmodelAttachment && iHandsModel >= 0 && AttachmentModelsShouldBeVisible() )
+	{
+		C_ViewmodelAttachmentModel *pHands = new C_ViewmodelAttachmentModel;
+		pHands->SetOuter( this );
+		if ( !pHands->InitializeAsClientEntity( pszHands, RENDER_GROUP_VIEW_MODEL_OPAQUE ) )
+		{
+			delete pHands;
+			return;
+		}
+
+		pHands->SetParent( pViewmodel );
+		pHands->SetLocalOrigin( vec3_origin );
+		pHands->SetLocalAngles( vec3_angle );
+		pHands->UpdatePartitionListEntry();
+		pHands->CollisionProp()->UpdatePartition();
+		pHands->UpdateVisibility();
+		m_hViewmodelAttachment = pHands;
+	}
+}
+#endif
+
 int	CEconEntity::DrawOverriddenViewmodel( C_BaseViewModel *pViewmodel, int flags )
 {
 	int ret = 0;
 #ifndef DOTA_DLL
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+#ifdef TF_CLIENT_DLL
+	const CEconItemView *pHandsItem = GetAttributeContainer()->GetItem();
+	if ( pHandsItem->IsValid() && pHandsItem->GetStaticData()->ShouldAttachClassHands() )
+	{
+		UpdateClassHands( pViewmodel );
+		// Draw the weapon with its material override; hands inherit only the player's override.
+		IMaterial *pPreviousOverride = NULL;
+		OverrideType_t overrideType = OVERRIDE_NORMAL;
+		modelrender->GetMaterialOverride( &pPreviousOverride, &overrideType );
+		const int team = GetTeamNumber();
+		const bool bWeaponOverride = ( flags & STUDIO_RENDER ) && !pPreviousOverride &&
+			team >= 0 && team < TEAM_VISUAL_SECTIONS && m_MaterialOverrides[team].IsValid();
+		if ( bWeaponOverride )
+			modelrender->ForcedMaterialOverride( m_MaterialOverrides[team] );
+
+		ret = pViewmodel->DrawOverriddenViewmodel( flags | ( bWeaponOverride ? STUDIO_NO_OVERRIDE_FOR_ATTACH : 0 ) );
+		if ( bWeaponOverride )
+			modelrender->ForcedMaterialOverride( NULL );
+
+		if ( ( flags & STUDIO_RENDER ) && m_hViewmodelAttachment && AttachmentModelsShouldBeVisible() )
+		{
+			m_hViewmodelAttachment->RemoveEffects( EF_NODRAW );
+			m_hViewmodelAttachment->DrawModel( flags );
+			m_hViewmodelAttachment->AddEffects( EF_NODRAW );
+		}
+		return ret;
+	}
+#endif
 	bool bIsAttachmentTranslucent = m_hViewmodelAttachment.Get() ? m_hViewmodelAttachment->IsTransparent() : false;
 	bool bUseOverride = false;
 	
@@ -1880,10 +2024,48 @@ bool CEconEntity::OnInternalDrawModel( ClientModelRenderInfo_t *pInfo )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
+// VVIS CHANGED/ADDED :3
+// CLASS HANDS / ATTACH_TO_HANDS 2
+bool CEconEntity::WantsToOverrideViewmodelAttachments( void )
+{
+#ifdef TF_CLIENT_DLL
+	const CEconItemView *pItem = GetAttributeContainer()->GetItem();
+	if ( pItem->IsValid() && pItem->GetStaticData()->ShouldAttachClassHands() )
+		return false;
+#endif
+	return m_hViewmodelAttachment != NULL;
+}
+
+C_BaseAnimating *CEconEntity::GetViewmodelAttachmentSource()
+{
+#ifdef TF_CLIENT_DLL
+	const CEconItemView *pItem = GetAttributeContainer()->GetItem();
+	if ( pItem->IsValid() && pItem->GetStaticData()->ShouldAttachClassHands() )
+	{
+		C_BasePlayer *pOwner = ToBasePlayer( GetOwnerEntity() );
+		if ( !pOwner || pOwner->ShouldDrawThisPlayer() )
+			return NULL;
+
+		for ( int index = 0; index < MAX_VIEWMODELS; ++index )
+		{
+			C_BaseViewModel *pViewmodel = pOwner->GetViewModel( index, false );
+			if ( pViewmodel && pViewmodel->GetWeapon() == this )
+				return pViewmodel;
+		}
+		return NULL;
+	}
+#endif
+	return m_hViewmodelAttachment.Get();
+}
+
 int	CEconEntity::LookupAttachment( const char *pAttachmentName )
 {
 	if ( m_hViewmodelAttachment )
 		return m_hViewmodelAttachment->LookupAttachment( pAttachmentName );
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	if ( C_BaseAnimating *pSource = GetViewmodelAttachmentSource() )
+		return pSource->LookupAttachment( pAttachmentName );
 
 	return BaseClass::LookupAttachment( pAttachmentName );
 }
@@ -1893,8 +2075,10 @@ int	CEconEntity::LookupAttachment( const char *pAttachmentName )
 //-----------------------------------------------------------------------------
 bool CEconEntity::GetAttachment( int number, matrix3x4_t &matrix )
 {
-	if ( m_hViewmodelAttachment )
-		return m_hViewmodelAttachment->GetAttachment( number, matrix );
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	if ( C_BaseAnimating *pSource = GetViewmodelAttachmentSource() )
+		return pSource->GetAttachment( number, matrix );
 
 	return BaseClass::GetAttachment( number, matrix );
 }
@@ -1904,8 +2088,10 @@ bool CEconEntity::GetAttachment( int number, matrix3x4_t &matrix )
 //-----------------------------------------------------------------------------
 bool CEconEntity::GetAttachment( int number, Vector &origin )
 {
-	if ( m_hViewmodelAttachment )
-		return m_hViewmodelAttachment->GetAttachment( number, origin );
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	if ( C_BaseAnimating *pSource = GetViewmodelAttachmentSource() )
+		return pSource->GetAttachment( number, origin );
 
 	return BaseClass::GetAttachment( number, origin );
 }
@@ -1915,8 +2101,10 @@ bool CEconEntity::GetAttachment( int number, Vector &origin )
 //-----------------------------------------------------------------------------
 bool CEconEntity::GetAttachment( int number, Vector &origin, QAngle &angles )
 {
-	if ( m_hViewmodelAttachment )
-		return m_hViewmodelAttachment->GetAttachment( number, origin, angles );
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	if ( C_BaseAnimating *pSource = GetViewmodelAttachmentSource() )
+		return pSource->GetAttachment( number, origin, angles );
 
 	return BaseClass::GetAttachment( number, origin, angles );
 }
@@ -1926,8 +2114,10 @@ bool CEconEntity::GetAttachment( int number, Vector &origin, QAngle &angles )
 //-----------------------------------------------------------------------------
 bool CEconEntity::GetAttachmentVelocity( int number, Vector &originVel, Quaternion &angleVel )
 {
-	if ( m_hViewmodelAttachment )
-		return m_hViewmodelAttachment->GetAttachmentVelocity( number, originVel, angleVel );
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	if ( C_BaseAnimating *pSource = GetViewmodelAttachmentSource() )
+		return pSource->GetAttachmentVelocity( number, originVel, angleVel );
 
 	return BaseClass::GetAttachmentVelocity( number, originVel, angleVel );
 }

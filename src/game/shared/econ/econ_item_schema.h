@@ -1259,6 +1259,12 @@ public:
 	uint8		GetForcedQuality( void ) const		{ return m_nForcedItemQuality; }
 	uint16		GetDefaultDropQuantity( void ) const	{ return m_nDefaultDropQuantity; }
 	KeyValues	*GetRawDefinition( void ) const		{ return m_pKVItem; }
+
+	// VVIS CHANGED/ADDED :3
+	// CUSTOM ITEMS LOADOUT
+#if defined( TF_DLL ) || defined( TF_CLIENT_DLL )
+	bool IsCustomItem() const { return m_pKVItem && m_pKVItem->GetBool( "custom_item" ); }
+#endif
 	const char	*GetDefinitionString( const char *pszKeyName, const char *pszDefaultValue = "" ) const;
 	KeyValues	*GetDefinitionKey( const char *pszKeyName ) const;
 	const CUtlVector<static_attrib_t> &GetStaticAttributes( void ) const	{ return m_vecStaticAttributes; }
@@ -1275,7 +1281,13 @@ public:
 	bool		HasProperName( void ) const			{ return m_bProperName; }
 	const char	*GetClassToken( void ) const		{ return m_pszClassToken; }
 	const char	*GetSlotToken( void ) const			{ return m_pszSlotToken; }
-	bool		ShouldAttachToHands( void ) const	{ return m_bAttachToHands; }
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	// Mode 1 uses the class hands as the animated model. Mode 2 merges them onto a weapon viewmodel.
+	bool		ShouldAttachToHands( void ) const	{ return m_iAttachToHands != 0; }
+#if defined( TF_DLL ) || defined( TF_CLIENT_DLL )
+	bool		ShouldAttachClassHands( void ) const { return m_iAttachToHands == 2; }
+#endif
 	bool		ShouldAttachToHandsVMOnly( void ) const	{ return m_bAttachToHandsVMOnly; }
 	bool		ShouldFlipViewmodels( void ) const	{ return m_bFlipViewModel; }
 	int			GetInventoryImagePosition( int iIndex ) const	{ Assert( iIndex >= 0 && iIndex < 2); return m_iInventoryImagePosition[iIndex]; }
@@ -1528,7 +1540,9 @@ private:
 	const char		*m_pszCollectionReference;			// Reference a colletion
 
 	// If set, we use the base hands model for a viewmodel, and bonemerge the above player model
-	bool			m_bAttachToHands;
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	int			m_iAttachToHands;
 	bool			m_bAttachToHandsVMOnly;
 
 	// If set, we will force the view model to render flipped. Good for models built left handed.

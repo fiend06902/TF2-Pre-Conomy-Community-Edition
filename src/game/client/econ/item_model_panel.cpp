@@ -429,7 +429,14 @@ void CEmbeddedItemModelPanel::SetItem( CEconItemView *pItem )
 
 void CEmbeddedItemModelPanel::LoadAttachedModel( attachedmodel_t *pModel )
 {
-	if ( !( pModel->m_iModelDisplayFlags & kAttachedModelDisplayFlag_WorldModel ) )
+	int iAttachedModelFlags = kAttachedModelDisplayFlag_WorldModel;
+#ifdef TF_CLIENT_DLL
+	if ( m_pItem && m_pItem->GetItemDefinition() && m_pItem->GetItemDefinition()->ShouldAttachClassHands() )
+	{
+		iAttachedModelFlags |= kAttachedModelDisplayFlag_ViewModel;
+	}
+#endif
+	if ( !( pModel->m_iModelDisplayFlags & iAttachedModelFlags ) )
 		return;
 
 	if ( !pModel->m_pszModelName )

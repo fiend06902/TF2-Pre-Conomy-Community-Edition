@@ -2247,7 +2247,9 @@ m_pszWorldExtraWearableModel( NULL ),
 m_pszWorldExtraWearableViewModel( NULL ),
 m_pszBrassModelOverride( NULL ),
 m_bHideBodyGroupsDeployedOnly( false ),
-m_bAttachToHands( false ),
+// VVIS CHANGED/ADDED :3
+// CLASS HANDS / ATTACH_TO_HANDS 2
+m_iAttachToHands( 0 ),
 m_bAttachToHandsVMOnly( false ),
 m_bProperName( false ),
 m_bFlipViewModel( false ),
@@ -2327,7 +2329,9 @@ bool CEconItemDefinition::BInitFromTestItemKVs( int iNewDefIndex, KeyValues *pKV
 #endif
 
 		m_pszBaseDisplayModel = pKVItem->GetString( "model_player", NULL );
-		m_bAttachToHands = pKVItem->GetInt( "attach_to_hands", 0 ) != 0;
+		// VVIS CHANGED/ADDED :3
+		// CLASS HANDS / ATTACH_TO_HANDS 2
+		m_iAttachToHands = pKVItem->GetInt( "attach_to_hands", 0 );
 
 		BInitVisualBlockFromKV( pKVItem );
 	}
@@ -3093,7 +3097,9 @@ bool CEconItemDefinition::BInitFromKV( KeyValues *pKVItem, CUtlVector<CUtlString
 	m_pszWorldExtraWearableViewModel = m_pKVItem->GetString( "extra_wearable_vm", NULL );
 	m_pszBrassModelOverride = m_pKVItem->GetString( "brass_eject_model", NULL );
 	m_bHideBodyGroupsDeployedOnly = m_pKVItem->GetBool( "hide_bodygroups_deployed_only" );
-	m_bAttachToHands = m_pKVItem->GetInt( "attach_to_hands", 0 ) != 0;
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	m_iAttachToHands = m_pKVItem->GetInt( "attach_to_hands", 0 );
 	m_bAttachToHandsVMOnly = m_pKVItem->GetInt( "attach_to_hands_vm_only", 0 ) != 0;
 	m_bProperName = m_pKVItem->GetInt( "propername", 0 ) != 0;
 	m_bFlipViewModel = m_pKVItem->GetInt( "flip_viewmodel", 0 ) != 0;
@@ -4509,9 +4515,88 @@ EEquipType_t CEconItemSchema::GetEquipTypeFromClassIndex( int iClass ) const
 //				the init fails.
 // Output:	True if initialization succeeded, false otherwise
 //-----------------------------------------------------------------------------
+// VVIS CHANGED/ADDED :3
+// CUSTOM ITEMS LOADOUT
+#if defined( TF_DLL ) || defined( TF_CLIENT_DLL )
+static bool LoadCustomItemDefinitions( KeyValues *pSchema, CUtlVector<CUtlString> *pVecErrors )
+{
+	const char *pszFile = "scripts/items/items_custom.txt";
+	if ( !g_pFullFileSystem->FileExists( pszFile, "MOD" ) )
+		return true;
+
+	KeyValues::AutoDelete customFile( new KeyValues( "items_game" ) );
+	KeyValues *pCustom = customFile;
+	if ( !pCustom->LoadFromFile( g_pFullFileSystem, pszFile, "MOD" ) )
+	{
+		if ( pVecErrors )
+			pVecErrors->AddToTail( "Unable to parse scripts/items/items_custom.txt" );
+		return false;
+	}
+
+	// Prefabs can be added here and used by any item in the custom file.
+	KeyValues *pPrefabs = pCustom->FindKey( "prefabs" );
+	if ( pPrefabs )
+	{
+		KeyValues *pBasePrefabs = pSchema->FindKey( "prefabs", true );
+		FOR_EACH_TRUE_SUBKEY( pPrefabs, pPrefab )
+		{
+			if ( pBasePrefabs->FindKey( pPrefab->GetName() ) )
+			{
+				Warning( "items_custom.txt: prefab '%s' already exists, keeping the existing prefab.\n", pPrefab->GetName() );
+				continue;
+			}
+			pBasePrefabs->AddSubKey( pPrefab->MakeCopy() );
+		}
+	}
+
+	KeyValues *pItems = pCustom->FindKey( "items" );
+	if ( !pItems )
+		return true;
+
+	KeyValues *pBaseItems = pSchema->FindKey( "items", true );
+	FOR_EACH_TRUE_SUBKEY( pItems, pItem )
+	{
+		const char *pszIndex = pItem->GetName();
+		char *pszEnd = NULL;
+		const long index = strtol( pszIndex, &pszEnd, 10 );
+		if ( !*pszIndex || *pszEnd || index <= 0 || index >= 65535 )
+		{
+			Warning( "items_custom.txt: '%s' must be an unused item definition index from 1 to 65534.\n", pszIndex );
+			continue;
+		}
+
+		char szIndex[16];
+		V_snprintf( szIndex, sizeof( szIndex ), "%ld", index );
+		KeyValues *pExisting = pBaseItems->FindKey( szIndex );
+		if ( pExisting )
+		{
+			// A copied schema already contains the merged definitions.
+			if ( !pExisting->GetBool( "custom_item" ) )
+				Warning( "items_custom.txt: item %s already exists, choose a different index.\n", szIndex );
+			continue;
+		}
+
+		KeyValues *pCopy = pItem->MakeCopy();
+		pCopy->SetName( szIndex );
+		pCopy->SetBool( "custom_item", true );
+		pCopy->SetBool( "baseitem", false );
+		pCopy->SetBool( "hidden", false );
+		pCopy->SetBool( "enabled", true );
+		pBaseItems->AddSubKey( pCopy );
+	}
+	return true;
+}
+#endif
+
 bool CEconItemSchema::BInitSchema( KeyValues *pKVRawDefinition, CUtlVector<CUtlString> *pVecErrors /* = NULL */ )
 {
 	double flInitSchemaTime = Plat_FloatTime();
+
+	// VVIS CHANGED/ADDED :3
+	// CUSTOM ITEMS LOADOUT
+#if defined( TF_DLL ) || defined( TF_CLIENT_DLL )
+	SCHEMA_INIT_SUBSTEP( LoadCustomItemDefinitions( pKVRawDefinition, pVecErrors ) );
+#endif
 
 	m_unMinLevel = pKVRawDefinition->GetInt( "item_level_min", 0 );
 	m_unMaxLevel = pKVRawDefinition->GetInt( "item_level_max", 0 );

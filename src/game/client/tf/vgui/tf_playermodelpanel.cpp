@@ -964,6 +964,11 @@ void CTFPlayerModelPanel::EquipItem( CEconItemView *pItem )
 		LoadAndAttachAdditionalModel( pszAttached, pItem );
 		
 		int iTeam = pItemDef->GetBestVisualTeamData( m_iTeam );
+		int iAttachedModelFlags = kAttachedModelDisplayFlag_WorldModel;
+		if ( pItemDef->ShouldAttachClassHands() && !pItem->GetWorldDisplayModel() )
+		{
+			iAttachedModelFlags |= kAttachedModelDisplayFlag_ViewModel;
+		}
 		// Set attached models if viewable third-person.
 		{
 			const int iNumAttachedModels = pItemDef->GetNumAttachedModels( iTeam );
@@ -971,7 +976,7 @@ void CTFPlayerModelPanel::EquipItem( CEconItemView *pItem )
 			{
 				attachedmodel_t	*pModel = pItemDef->GetAttachedModelData( iTeam, i );
 
-				if ( !( pModel->m_iModelDisplayFlags & kAttachedModelDisplayFlag_WorldModel ) )
+				if ( !( pModel->m_iModelDisplayFlags & iAttachedModelFlags ) )
 					continue;
 
 				if ( !pModel->m_pszModelName )
@@ -1342,14 +1347,12 @@ CEconItemView *CTFPlayerModelPanel::GetLoadoutItemFromMDLHandle( loadout_positio
 			 ( IsValidPickupWeaponSlot( iLoadoutSlot ) && iLoadoutSlot == iPosition ) )
 		{
 			const char * pDisplayModel = pItem->GetPlayerDisplayModel( m_iCurrentClassIndex, m_iTeam );
-			if ( pDisplayModel )
+			const char * pWorldModel = pItem->GetWorldDisplayModel();
+			if ( ( pDisplayModel && !V_strcmp( pszModelName, pDisplayModel ) ) ||
+				( pWorldModel && pWorldModel[0] && !V_strcmp( pszModelName, pWorldModel ) ) )
 			{
-				// compare the model to make sure that this is the same item
-				if ( !V_strcmp( pszModelName, pDisplayModel )  )
-				{
-					pEconItem = pItem;
-					break;
-				}
+				pEconItem = pItem;
+				break;
 			}
 		}
 	}

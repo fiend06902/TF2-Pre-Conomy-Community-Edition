@@ -619,13 +619,24 @@ const char *CTFWeaponBase::GetViewModel( int iViewModel ) const
 	}
 
 	const CEconItemView *pItem = GetAttributeContainer()->GetItem();
-	if ( pPlayer && pItem->IsValid() && pItem->GetStaticData()->ShouldAttachToHands() )
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	if ( pPlayer && pItem->IsValid() && pItem->GetStaticData()->ShouldAttachToHands() && !pItem->GetStaticData()->ShouldAttachClassHands() )
 	{
 		// Should always be valid, because players without classes shouldn't be carrying items
 		const char* pszHandModel = pPlayer->GetPlayerClass()->GetHandModelName( iHandModelIndex );
 		Assert( pszHandModel );
 
 		return pszHandModel;
+	}
+
+	// VVIS CHANGED/ADDED :3
+	// CUSTOM ITEMS LOADOUT / ATTACH_TO_HANDS 2
+	if ( pPlayer && pItem->IsValid() && pItem->GetStaticData()->ShouldAttachClassHands() )
+	{
+		const char *pszViewModel = pItem->GetPlayerDisplayModel( pPlayer->GetPlayerClass()->GetClassIndex(), pPlayer->GetTeamNumber() );
+		if ( pszViewModel && pszViewModel[0] )
+			return pszViewModel;
 	}
 
 	return GetTFWpnData().szViewModel;
@@ -768,7 +779,10 @@ void CTFWeaponBase::Equip( CBaseCombatCharacter *pOwner )
 void CTFWeaponBase::UpdateHands( void )
 {
 	const CEconItemView *pItem = GetAttributeContainer()->GetItem();
-	if ( pItem->IsValid() && pItem->GetStaticData()->ShouldAttachToHands() )
+	// VVIS CHANGED/ADDED :3
+	// CLASS HANDS / ATTACH_TO_HANDS 2
+	// Mode 2 also needs its custom animation model retained across network updates.
+	if ( pItem->IsValid() )
 	{
 		m_iViewModelIndex = CBaseEntity::PrecacheModel( GetViewModel() );
 	}
@@ -2706,7 +2720,10 @@ C_BaseAnimating *CTFWeaponBase::GetAppropriateWorldOrViewModel()
 	{
 		// For w_* models the viewmodel itself is just arms+hands. And attached to them is the actual weapon.
 		const CEconItemView *pItem = GetAttributeContainer()->GetItem();
-		if ( pItem->IsValid() && pItem->GetStaticData()->ShouldAttachToHands() )
+		// VVIS CHANGED/ADDED :3
+		// CLASS HANDS / ATTACH_TO_HANDS 2
+		if ( pItem->IsValid() && pItem->GetStaticData()->ShouldAttachToHands() &&
+			!pItem->GetStaticData()->ShouldAttachClassHands() )
 		{
 			C_BaseAnimating *pVMAttach = GetViewmodelAttachment();
 			if ( pVMAttach != NULL )
@@ -2716,7 +2733,9 @@ C_BaseAnimating *CTFWeaponBase::GetAppropriateWorldOrViewModel()
 		}
 
 		// Nope - it's a standard viewmodel.
-		C_BaseAnimating *pViewModel = pPlayerOwner->GetViewModel();
+		// VVIS CHANGED/ADDED :3
+		// CLASS HANDS / ATTACH_TO_HANDS 2
+		C_BaseAnimating *pViewModel = pPlayerOwner->GetViewModel( m_nViewModelIndex, false );
 		if ( pViewModel != NULL )
 		{
 			return pViewModel;

@@ -6228,7 +6228,9 @@
 			"image_inventory"	"backpack/weapons/w_models/w_stickybomb_launcher"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_stickybomb_launcher.mdl"
+			"attach_to_hands"	"2"
+			"model_player"	"models/weapons/v_models/v_stickybomb_launcher_demo.mdl"
+			"model_world"	"models/weapons/w_models/w_stickybomb_launcher.mdl"
 			"inspect_panel_dist" "50"
 			"used_by_classes"
 			{
@@ -6270,8 +6272,10 @@
 			"image_inventory"	"backpack/weapons/w_models/w_syringegun"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"inspect_panel_dist" 				"44"					
-			"model_player"	"models/weapons/w_models/w_syringegun.mdl"
+			"inspect_panel_dist" 				"44"
+			"attach_to_hands"	"2"
+			"model_player"	"models/weapons/v_models/v_syringegun_medic.mdl"
+			"model_world"	"models/weapons/w_models/w_syringegun.mdl"
 			"used_by_classes"
 			{
 				"medic"	"1"

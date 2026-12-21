@@ -1959,7 +1959,7 @@ int	CEconEntity::DrawOverriddenViewmodel( C_BaseViewModel *pViewmodel, int flags
 		if ( bWeaponOverride )
 			modelrender->ForcedMaterialOverride( NULL );
 
-		if ( ( flags & STUDIO_RENDER ) && m_hViewmodelAttachment && AttachmentModelsShouldBeVisible() )
+		if ( ( flags & STUDIO_RENDER ) && m_hViewmodelAttachment && AttachmentModelsShouldBeVisible() && !tf2pcce_invisible_arms.GetBool() )
 		{
 			m_hViewmodelAttachment->RemoveEffects( EF_NODRAW );
 			m_hViewmodelAttachment->DrawModel( flags );

@@ -124,6 +124,8 @@ ConVar cl_gunlowerspeed( "cl_gunlowerspeed", "2", FCVAR_CLIENTDLL | FCVAR_CHEAT 
 
 ConVar tf_use_min_viewmodels( "tf_use_min_viewmodels", "0", FCVAR_ARCHIVE, "Use minimized viewmodels." );
 
+ConVar tf2pcce_invisible_arms( "tf2pcce_invisible_arms", "0", FCVAR_ARCHIVE, "Make player arms invisible." );
+
 ConVar tf_viewmodels_offset_override( "tf_viewmodels_offset_override", "", FCVAR_ARCHIVE, "If set, this will override the position of all viewmodels. Usage 'x y z'");
 #endif
 
@@ -232,6 +234,23 @@ int CTFViewModel::DrawModel( int flags )
 	return BaseClass::DrawModel( flags );
 }
 
+int CTFViewModel::InternalDrawModel( int flags )
+{
+	if ( tf2pcce_invisible_arms.GetBool() )
+	{
+		CTFWeaponBase *pWeapon = static_cast< CTFWeaponBase* >( GetOwningWeapon() );
+		if (pWeapon && pWeapon->GetViewmodelAttachment())
+		{
+			const CEconItemView *pItem = pWeapon->GetAttributeContainer()->GetItem();
+			if (pItem->IsValid() && pItem->GetStaticData()->ShouldAttachToHands() &&
+				!pItem->GetStaticData()->ShouldAttachClassHands())
+			{
+				return 1;
+			}
+		}
+	}
+	return BaseClass::InternalDrawModel( flags );
+}
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------

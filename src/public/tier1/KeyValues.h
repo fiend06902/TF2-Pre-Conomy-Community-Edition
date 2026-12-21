@@ -283,13 +283,13 @@ private:
 	// prevent delete being called except through deleteThis()
 	~KeyValues();
 
-	KeyValues(const char* setName, CKeyValuesGrowableStringTable* pSharedStringTable);
+	KeyValues( const char *setName, CKeyValuesGrowableStringTable *pSharedStringTable );
 
-	KeyValues* CreateChild(const char* setName) const;
+	KeyValues *CreateChild( const char *setName ) const;
 
-	bool SharesStringTableWith(const KeyValues* pOther) const
+	bool SharesStringTableWith( const KeyValues *pOther ) const
 	{
-		if (!pOther)
+		if ( !pOther )
 			return true;
 
 		return m_bLocalStringTable == pOther->m_bLocalStringTable
@@ -354,6 +354,7 @@ private:
 	char	   m_iDataType;
 	char	   m_bHasEscapeSequences; // true, if while parsing this KeyValue, Escape Sequences are used (default false)
 	char	   m_bEvaluateConditionals; // true, if while parsing this KeyValue, conditionals blocks are evaluated (default true)
+
 	char	   m_bLocalStringTable : 1; // true if we are using m_pLocalStringTable. Annoying requirement for backwards compat.
 	char	   m_bOwnsLocalStringTable : 1; // true if we allocated m_pLocalStringTable and must free it. Children share the root's table without owning it.
 	char	   m_unused : 6;
@@ -387,10 +388,6 @@ public:
 
 	int GetSymbolForString( const char *name, bool bCreate = true );
 	const char *GetStringForSymbol( int symbol ) const;
-
-	// Functions to get external access to whichever of the above functions we're going to call.
-	static int CallGetSymbolForString( const char *name, bool bCreate = true ) { return s_pfGetSymbolForString( name, bCreate ); }
-	static const char *CallGetStringForSymbol( int symbol ) { return s_pfGetStringForSymbol( symbol ); }
 };
 
 typedef KeyValues::AutoDelete KeyValuesAD;

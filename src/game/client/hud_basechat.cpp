@@ -156,6 +156,31 @@ wchar_t* ReadLocalizedString( bf_read &msg, OUT_Z_BYTECAP(outSizeInBytes) wchar_
 	return pOut;
 }
 
+// misyl: Use an actual filter here to remove all color control
+// codes, instead of demoting to COLOR_NORMAL like previous.
+void FilterColoredChat( wchar_t *wcsIn, OUT_Z_BYTECAP(outSizeInBytes) wchar_t *pOut, int outSizeInBytes )
+{
+	int nOutChars = outSizeInBytes / sizeof( wchar_t );
+	if ( nOutChars <= 0 )
+		return;
+
+	wchar_t *pOutEnd = pOut + nOutChars;
+	wchar_t *pOutNullTerm = pOutEnd - 1;
+
+	for ( wchar_t *pChar = wcsIn; *pChar && pOut != pOutNullTerm; pChar++ )
+	{
+		if ( *pChar < COLOR_MAX )
+		{
+			continue;
+		}
+
+		*pOut = *pChar;
+		pOut++;
+	}
+
+	*pOut = L'\0';
+}
+
 //-----------------------------------------------------------------------------
 // Purpose: Reads a string from the current message, converts it to unicode, and strips out color codes
 //-----------------------------------------------------------------------------
@@ -165,10 +190,11 @@ wchar_t* ReadChatTextString( bf_read &msg, OUT_Z_BYTECAP(outSizeInBytes) wchar_t
 	szString[0] = 0;
 	msg.ReadString( szString, sizeof(szString) );
 
-	RemoveColorMarkup( szString );
+	wchar_t wchString[2048];
+	wchString[0] = 0;
+	g_pVGuiLocalize->ConvertANSIToUnicode( szString, wchString, sizeof( wchString ) );
 
-	g_pVGuiLocalize->ConvertANSIToUnicode( szString, pOut, outSizeInBytes );
-
+	FilterColoredChat( wchString, pOut, outSizeInBytes );
 	StripEndNewlineFromString( pOut );
 
 	return pOut;

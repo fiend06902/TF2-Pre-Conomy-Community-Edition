@@ -543,6 +543,7 @@ static void GenerateLocalizedFullItemName
 )
 {
 	tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "%s", __FUNCTION__ );
+	VPROF_BUDGET( "GenerateLocalizedFullItemName()", g_pszEconDescriptionVprofGroup );
 	bool bUseProperName = bHashContextOff;
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
@@ -821,6 +822,7 @@ static void GenerateLocalizedFullItemName
 // --------------------------------------------------------------------------
 void CEconItemDescription::Generate_ItemName( const CLocalizationProvider *pLocalizationProvider, const IEconItemInterface *pEconItem )
 {
+	VPROF_BUDGET( "CEconItemDescription::Generate_ItemName()", g_pszEconDescriptionVprofGroup );
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
 
@@ -1069,7 +1071,11 @@ void CEconItemDescription::Generate_ItemLevelDesc_Default( const CLocalizationPr
 						if ( pMap->mapStampDef != pEconItem->GetItemDefinition() )
 							continue;
 
-						int nItemLevel = MapInfo_GetDonationAmount( steamapicontext->SteamUser()->GetSteamID().GetAccountID(), pMap->pszMapName );
+						int nItemLevel = 0;
+						if ( steamapicontext && steamapicontext->SteamUser() )
+						{
+							MapInfo_GetDonationAmount( steamapicontext->SteamUser()->GetSteamID().GetAccountID(), pMap->pszMapName );
+						}
 
 						MapStats_t &mapStats = GetMapStats( pMap->GetStatsIdentifier() );
 						int nNumHours = ( mapStats.accumulated.m_iStat[TFMAPSTAT_PLAYTIME] ) / ( 60 /*sec*/ * 60 /*min*/ );
@@ -1119,6 +1125,7 @@ void CEconItemDescription::Generate_ItemLevelDesc_Default( const CLocalizationPr
 // --------------------------------------------------------------------------
 void CEconItemDescription::Generate_ItemLevelDesc( const CLocalizationProvider *pLocalizationProvider, const IEconItemInterface *pEconItem )
 {
+	VPROF_BUDGET( "CEconItemDescription::Generate_ItemLevelDesc()", g_pszEconDescriptionVprofGroup );
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
 
@@ -1890,23 +1897,7 @@ const CEconItemDefinition *GetPaintItemDefinitionForPaintedItem( const IEconItem
 	if ( !pAttribDef_Paint || !pEconItem->FindAttribute( pAttribDef_Paint, &unPaintRGBAttrBits ) )
 		return NULL;
 
-	const CEconItemSchema::ToolsItemDefinitionMap_t &toolDefs = GetItemSchema()->GetToolsItemDefinitionMap();
-
-	FOR_EACH_MAP_FAST( toolDefs, i )
-	{
-		const CEconItemDefinition *pItemDef = toolDefs[i];
-
-		// ignore everything that is not a paint can tool
-		const IEconTool *pEconTool = pItemDef->GetEconTool();
-		if ( pEconTool && !V_strcmp( pEconTool->GetTypeName(), "paint_can" ) ) 
-		{
-			attrib_value_t unPaintRGBAttrCompareBits;
-			if ( FindAttribute( pItemDef, pAttribDef_Paint, &unPaintRGBAttrCompareBits ) && unPaintRGBAttrCompareBits == unPaintRGBAttrBits )
-				return pItemDef;
-		}
-	}
-
-	return NULL;
+	return GetItemSchema()->GetPaintCanItemDefinition( unPaintRGBAttrBits );
 }
 
 //-----------------------------------------------------------------------------
@@ -1992,6 +1983,7 @@ void CEconItemDescription::Generate_Uses( const CLocalizationProvider *pLocaliza
 // --------------------------------------------------------------------------
 void CEconItemDescription::Generate_LootListDesc( const CLocalizationProvider *pLocalizationProvider, const IEconItemInterface *pEconItem )
 {
+	VPROF_BUDGET( "CEconItemDescription::Generate_LootListDesc()", g_pszEconDescriptionVprofGroup );
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
 
@@ -2199,6 +2191,7 @@ static bool IsItemEquipped( uint32 unAccountID, const CEconItemDefinition *pSear
 
 void CEconItemDescription::Generate_ItemSetDesc( const CLocalizationProvider *pLocalizationProvider, const IEconItemInterface *pEconItem )
 {
+	VPROF_BUDGET( "CEconItemDescription::Generate_ItemSetDesc()", g_pszEconDescriptionVprofGroup );
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
 
@@ -2314,6 +2307,7 @@ void CEconItemDescription::Generate_ItemSetDesc( const CLocalizationProvider *pL
 void CEconItemDescription::Generate_CollectionDesc( const CLocalizationProvider *pLocalizationProvider, const IEconItemInterface *pEconItem )
 {
 	tmZone( TELEMETRY_LEVEL1, TMZF_NONE, "%s", __FUNCTION__ );
+	VPROF_BUDGET( "CEconItemDescription::Generate_CollectionDesc()", g_pszEconDescriptionVprofGroup );
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
 
@@ -2453,6 +2447,7 @@ void CEconItemDescription::Generate_CollectionDesc( const CLocalizationProvider 
 
 void CEconItemDescription::Generate_BonusContentDesc( const CLocalizationProvider *pLocalizationProvider, const IEconItemInterface *pEconItem )
 {
+	VPROF_BUDGET( "CEconItemDescription::Generate_BonusContentDesc()", g_pszEconDescriptionVprofGroup );
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
 
@@ -2636,6 +2631,7 @@ struct localized_localplayer_line_t
 
 void CEconItemDescription::Generate_FlagsAttributes( const CLocalizationProvider *pLocalizationProvider, const IEconItemInterface *pEconItem )
 {
+	VPROF_BUDGET( "CEconItemDescription::Generate_FlagsAttributes()", g_pszEconDescriptionVprofGroup );
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
 
@@ -2892,6 +2888,7 @@ void CEconItemDescription::CVisibleAttributeDisplayer::Finalize( const IEconItem
 // --------------------------------------------------------------------------
 void CEconItemDescription::Generate_VisibleAttributes( const CLocalizationProvider *pLocalizationProvider, const IEconItemInterface *pEconItem )
 {
+	VPROF_BUDGET( "CEconItemDescription::Generate_VisibleAttributes()", g_pszEconDescriptionVprofGroup );
 	Assert( pLocalizationProvider );
 	Assert( pEconItem );
 

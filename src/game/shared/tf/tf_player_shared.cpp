@@ -5529,9 +5529,9 @@ void CTFPlayerShared::OnAddStealthed( void )
 	// set our offhand weapon to be the invis weapon, but only for the spy's stealth
 	if ( InCond( TF_COND_STEALTHED ) )
 	{
-		for (int i = 0; i < m_pOuter->WeaponCount(); i++) 
+		for ( int i = 0; i < m_pOuter->WeaponCount(); i++ )
 		{
-			CTFWeaponInvis *pWpn = (CTFWeaponInvis *) m_pOuter->GetWeapon(i);
+			CTFWeaponInvis *pWpn = (CTFWeaponInvis *)m_pOuter->GetWeapon( i );
 			if ( !pWpn )
 				continue;
 
@@ -5575,7 +5575,7 @@ void CTFPlayerShared::OnRemoveStealthed( void )
 
 	if ( bFirstPrediction )
 	{
-		CTFWeaponInvis* pWpn = (CTFWeaponInvis*)m_pOuter->Weapon_OwnsThisID( TF_WEAPON_INVIS );
+		CTFWeaponInvis *pWpn = (CTFWeaponInvis *)m_pOuter->Weapon_OwnsThisID( TF_WEAPON_INVIS );
 
 		int iReducedCloak = 0;
 		CALL_ATTRIB_HOOK_INT_ON_OTHER( m_pOuter, iReducedCloak, set_quiet_unstealth );
@@ -5595,7 +5595,7 @@ void CTFPlayerShared::OnRemoveStealthed( void )
 
 		if ( m_pOuter->IsLocalPlayer() && !InCond( TF_COND_STEALTHED_USER_BUFF_FADING ) )
 		{
-			IMaterial* pMaterial = view->GetScreenOverlayMaterial();
+			IMaterial *pMaterial = view->GetScreenOverlayMaterial();
 			if ( pMaterial && FStrEq( pMaterial->GetName(), TF_SCREEN_OVERLAY_MATERIAL_STEALTH ) )
 			{
 				view->SetScreenOverlayMaterial( NULL );
@@ -6734,6 +6734,8 @@ void CTFPlayerShared::CompleteDisguise( void )
 	m_pOuter->UpdateModel();
 	m_pOuter->ClearExpression();
 
+	RemoveDisguiseWeapon();
+
 	FindDisguiseTarget();
 
 	if ( GetDisguiseTarget() )
@@ -6936,8 +6938,25 @@ void CTFPlayerShared::DetermineDisguiseWeapon( bool bForcePrimary )
 			m_hDisguiseWeapon->m_iState = WEAPON_IS_ACTIVE;
 			m_hDisguiseWeapon->m_bDisguiseWeapon = true;
 			m_hDisguiseWeapon->SetContextThink( &CTFWeaponBase::DisguiseWeaponThink, gpGlobals->curtime + 0.5, "DisguiseWeaponThink" );
+			m_hDisguiseWeapon->RemoveExtraWearables();
 
-			m_hDisguiseWeapon->UpdateExtraWearables();
+			// Cap accumulated disguise wearables. Each disguise-weapon swap
+			// intentionally orphans the prior weapon's world extras (so banners
+			// etc. stay visible across swaps); skip recreation once we're at
+			// the cap so they can't grow unbounded under rapid cycling.
+			// fully cleaned up after disguise removal.
+			const int kMaxDisguiseWearables = 5;
+			int nDisguiseWearableCount = 0;
+			for ( int i = 0; i < m_pOuter->GetNumWearables(); ++i )
+			{
+				CTFWearable *pWearable = dynamic_cast< CTFWearable * >( m_pOuter->GetWearable( i ) );
+				if ( pWearable && pWearable->IsDisguiseWearable() )
+					nDisguiseWearableCount++;
+			}
+			if ( nDisguiseWearableCount < kMaxDisguiseWearables )
+			{
+				m_hDisguiseWeapon->UpdateExtraWearables();
+			}
 
 			// Ammo/clip state is displayed to attached medics
 			m_iDisguiseAmmo = 0;

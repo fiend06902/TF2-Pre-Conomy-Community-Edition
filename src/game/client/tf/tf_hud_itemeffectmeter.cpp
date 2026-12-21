@@ -113,6 +113,8 @@ int CItemEffectMeterManager::GetNumEnabled( void )
 //-----------------------------------------------------------------------------
 void CItemEffectMeterManager::SetPlayer( C_TFPlayer* pPlayer )
 {
+	m_bRebuildPending = false;
+
 	StopListeningForAllEvents();
 	ListenForGameEvent( "post_inventory_application" );	
 	ListenForGameEvent( "localplayer_respawn" );
@@ -130,6 +132,11 @@ void CItemEffectMeterManager::SetPlayer( C_TFPlayer* pPlayer )
 //-----------------------------------------------------------------------------
 void CItemEffectMeterManager::Update( C_TFPlayer* pPlayer )
 {
+	if ( m_bRebuildPending )
+	{
+		SetPlayer( pPlayer );
+	}
+
 	for ( int i=0; i<m_Meters.Count(); i++ )
 	{
 		if ( m_Meters[i] )
@@ -150,7 +157,7 @@ void CItemEffectMeterManager::FireGameEvent( IGameEvent *event )
 
 	if ( FStrEq( "localplayer_respawn", type ) )
 	{
-		bNeedsUpdate = true;
+		m_bRebuildPending = true;
 	}
 	else if ( FStrEq( "post_inventory_application", type ) )
 	{
@@ -160,13 +167,8 @@ void CItemEffectMeterManager::FireGameEvent( IGameEvent *event )
 		C_TFPlayer* pPlayer = ToTFPlayer( C_TFPlayer::GetLocalPlayer() );
 		if ( pPlayer && pPlayer->GetUserID() == iUserID )
 		{
-			bNeedsUpdate = true;
+			m_bRebuildPending = true;
 		}
-	}
-
-	if ( bNeedsUpdate )
-	{
-		SetPlayer( C_TFPlayer::GetLocalTFPlayer() );
 	}
 }
 
@@ -244,7 +246,7 @@ void CHudItemEffectMeter::CreateHudElementsForClass( C_TFPlayer* pPlayer, CUtlVe
 				pszLabelText = attrModule.value().c_str();
 			}
 
-			hNewMeter = new CHudItemEffectMeter_ItemAttribute( pszElementName, pPlayer, (loadout_positions_t)iLoadout, pszLabelText, bBeep );
+			hNewMeter = new CHudItemEffectMeter_ItemAttribute( pszElementName, pPlayer, (loadout_positions_t)iLoadout, pszItemClass, pszLabelText, bBeep );
 			if ( hNewMeter )
 			{
 				gHUD.AddHudElement( hNewMeter );
@@ -1099,13 +1101,30 @@ bool CHudItemEffectMeter_Weapon<CTFSpellBook>::ShouldDraw( void )
 
 
 //-----------------------------------------------------------------------------
-CHudItemEffectMeter_ItemAttribute::CHudItemEffectMeter_ItemAttribute( const char *pszElementName, C_TFPlayer *pPlayer, loadout_positions_t iLoadoutSlot, const char *pszLabelText /*= NULL*/, bool bBeeps /*= true*/ )
+// Purpose: Returns true if pEntity is an econ item with the given item class
+//-----------------------------------------------------------------------------
+static bool IsEntityOfItemClass( CBaseEntity *pEntity, const char *pszItemClass )
+{
+	CEconEntity *pEconEntity = dynamic_cast< CEconEntity* >( pEntity );
+	if ( !pEconEntity )
+		return false;
+
+	CEconItemView *pItem = pEconEntity->GetAttributeContainer()->GetItem();
+	if ( !pItem || !pItem->GetStaticData() )
+		return false;
+
+	return FStrEq( pItem->GetStaticData()->GetItemClass(), pszItemClass );
+}
+
+//-----------------------------------------------------------------------------
+CHudItemEffectMeter_ItemAttribute::CHudItemEffectMeter_ItemAttribute( const char *pszElementName, C_TFPlayer *pPlayer, loadout_positions_t iLoadoutSlot, const char *pszItemClass, const char *pszLabelText /*= NULL*/, bool bBeeps /*= true*/ )
 	: CHudItemEffectMeter( pszElementName, pPlayer )
 	, m_pMeterEntity( NULL )
 {
 	m_iLoadoutSlot = iLoadoutSlot;
+	m_strItemClass = pszItemClass;
 	CBaseEntity* pEntity = pPlayer->GetEntityForLoadoutSlot( m_iLoadoutSlot, true );
-	IHasGenericMeter* pMeter = dynamic_cast< IHasGenericMeter* >( pEntity );
+	IHasGenericMeter* pMeter = IsEntityOfItemClass( pEntity, m_strItemClass.Get() ) ? dynamic_cast< IHasGenericMeter* >( pEntity ) : NULL;
 	if ( pMeter )
 	{
 		m_hEntity = pEntity;
@@ -1160,7 +1179,7 @@ void CHudItemEffectMeter_ItemAttribute::OnTick( void )
 	if ( !GetItem() )
 	{
 		CBaseEntity* pEntity = m_pPlayer->GetEntityForLoadoutSlot( m_iLoadoutSlot, true );
-		if ( pEntity )
+		if ( IsEntityOfItemClass( pEntity, m_strItemClass.Get() ) )
 		{
 			m_hEntity = pEntity;
 			m_pMeterEntity = dynamic_cast< IHasGenericMeter* >( pEntity );

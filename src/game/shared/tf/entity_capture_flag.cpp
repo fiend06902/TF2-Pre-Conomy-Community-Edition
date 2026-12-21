@@ -174,6 +174,12 @@ BEGIN_DATADESC( CCaptureFlag )
 	DEFINE_KEYFIELD( m_iszTrailEffect, FIELD_STRING, "flag_trail" ),
 	DEFINE_KEYFIELD( m_iszTags, FIELD_STRING, "tags" ),
 
+	// Networked string buffers. NetProps.SetPropString needs these to know the buffer size.
+	DEFINE_AUTO_ARRAY( m_szModel, FIELD_CHARACTER ),
+	DEFINE_AUTO_ARRAY( m_szHudIcon, FIELD_CHARACTER ),
+	DEFINE_AUTO_ARRAY( m_szPaperEffect, FIELD_CHARACTER ),
+	DEFINE_AUTO_ARRAY( m_szTrailEffect, FIELD_CHARACTER ),
+
 	// Inputs.
 	DEFINE_INPUTFUNC( FIELD_VOID, "Enable", InputEnable ),
 	DEFINE_INPUTFUNC( FIELD_VOID, "Disable", InputDisable ),
@@ -198,6 +204,8 @@ BEGIN_DATADESC( CCaptureFlag )
 	DEFINE_OUTPUT( m_OnCapTeam1, "OnCapTeam1" ),
 	DEFINE_OUTPUT( m_OnCapTeam2, "OnCapTeam2" ),
 	DEFINE_OUTPUT( m_OnTouchSameTeam, "OnTouchSameTeam" ),
+	DEFINE_OUTPUT( m_outputOnDropTeam1, "OnDropTeam1" ),
+	DEFINE_OUTPUT( m_outputOnDropTeam2, "OnDropTeam2" ),
 #endif
 
 END_DATADESC();
@@ -433,6 +441,7 @@ void CCaptureFlag::Spawn( void )
 
 	// Set the flag solid and the size for touching.
 	SetSolid( SOLID_BBOX );
+
 	SetSolidFlags( FSOLID_NOT_SOLID | FSOLID_TRIGGER );
 	SetSize( vec3_origin, vec3_origin );
 
@@ -1961,20 +1970,6 @@ void CCaptureFlag::Simulate( void )
 	BaseClass::Simulate();
 
 	ManageTrailEffects();
-
-	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
-	if ( m_hPrevOwner && m_hPrevOwner->IsPlayer() && pLocalPlayer && pLocalPlayer->m_Shared.IsFullyInvisible() && !IsEffectActive( EF_NODRAW ) )
-	{
-		C_TFPlayer *pTFOwner = ToTFPlayer( m_hPrevOwner );
-		if ( pTFOwner && pTFOwner != pLocalPlayer )
-		{
-			AddEffects( EF_NODRAW );
-		}
-	}
-	else if ( IsEffectActive( EF_NODRAW ) && ( IsStolen() || IsDropped() ) )
-	{
-		RemoveEffects( EF_NODRAW );
-	}
 }
 
 void CCaptureFlag::ManageTrailEffects( void )

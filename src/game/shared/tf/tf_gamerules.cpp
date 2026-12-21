@@ -115,6 +115,7 @@
 	#include "tf_party.h"
 	#include "tf_autobalance.h"
 	#include "player_voice_listener.h"
+	#include "vcollide_parse.h"
 #endif
 
 #include "tf_weaponbase_gun.h"
@@ -564,6 +565,7 @@ ConVar training_can_select_weapon_item1		( "training_can_select_weapon_item1", "
 ConVar training_can_select_weapon_item2		( "training_can_select_weapon_item2", "1", FCVAR_REPLICATED, "In training player select item 2." );
 
 ConVar tf_birthday_ball_chance( "tf_birthday_ball_chance", "100", FCVAR_REPLICATED, "Percent chance of a birthday beach ball spawning at each round start" );
+ConVar tf_christmas_ball_chance( "tf_christmas_ball_chance", "100", FCVAR_REPLICATED, "Percent chance of a christmas beach ball spawning at each round start" );
 
 ConVar tf_halloween_boss_spawn_interval( "tf_halloween_boss_spawn_interval", "480", FCVAR_CHEAT, "Average interval between boss spawns, in seconds" );
 ConVar tf_halloween_boss_spawn_interval_variation( "tf_halloween_boss_spawn_interval_variation", "60", FCVAR_CHEAT, "Variation of spawn interval +/-" );
@@ -883,6 +885,10 @@ ConVar tf_competitive_required_late_join_timeout( "tf_competitive_required_late_
                                                   "How long to wait for late joiners in matches requiring full player counts before canceling the match" );
 ConVar tf_competitive_required_late_join_confirm_timeout( "tf_competitive_required_late_join_confirm_timeout", "30", FCVAR_DEVELOPMENTONLY,
                                                           "How long to wait for the GC to confirm we're in the late join pool before canceling the match" );
+
+ConVar tf_ready_countdown_reduce_per_player( "tf_ready_countdown_reduce_per_player", "30", FCVAR_NONE, "How many seconds we should reduce the countdown timer by per player readying up" );
+ConVar tf_ready_countdown_minimum( "tf_ready_countdown_minimum", "60", FCVAR_NONE, "When players ready up never reduce the countdown timer below this number of seconds" );
+
 #endif // GAME_DLL
 
 ConVar tf_gamemode_community ( "tf_gamemode_community", "0", FCVAR_REPLICATED | FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY );
@@ -1245,6 +1251,13 @@ IMPLEMENT_NETWORKCLASS_ALIASED( TFGameRulesProxy, DT_TFGameRulesProxy )
 #endif
 
 #ifdef GAME_DLL
+// Networked string buffers on the game rules object. NetProps.SetPropString needs these to know the buffer size.
+BEGIN_SIMPLE_DATADESC( CTFGameRules )
+	DEFINE_AUTO_ARRAY( m_pszTeamGoalStringRed, FIELD_CHARACTER ),
+	DEFINE_AUTO_ARRAY( m_pszTeamGoalStringBlue, FIELD_CHARACTER ),
+	DEFINE_AUTO_ARRAY( m_pszCustomUpgradesFile, FIELD_CHARACTER ),
+END_DATADESC()
+
 BEGIN_DATADESC( CTFGameRulesProxy )
 //=============================================================================
 // HPE_BEGIN:
@@ -2581,14 +2594,24 @@ void CTFGameRules::PlayerReadyStatus_UpdatePlayerState( CTFPlayer *pTFPlayer, bo
 	{
 		if ( IsCompetitiveMode() )
 		{
-			// Reduce timer as each player hits Ready, but only once per-player
-			if ( !m_bPlayerReadyBefore[nEntIndex] && m_flRestartRoundTime > gpGlobals->curtime + 60.f )
+			int nReadyCountdownMinimum = tf_ready_countdown_minimum.GetInt();
+			int nReadyCountdownReducePerPlayer = tf_ready_countdown_reduce_per_player.GetInt();
+
+			const IMatchGroupDescription *pMatchDesc = GetMatchGroupDescription( GetCurrentMatchGroup() );
+			if ( pMatchDesc )
 			{
-				float flReduceBy = 30.f;
-				if ( m_flRestartRoundTime < gpGlobals->curtime + 90.f )
+				nReadyCountdownMinimum = pMatchDesc->GetReadyCountdownMinimum();
+				nReadyCountdownReducePerPlayer = pMatchDesc->GetReadyCountdownReducePerPlayer();
+			}
+
+			// Reduce timer as each player hits Ready, but only once per-player
+			if ( !m_bPlayerReadyBefore[nEntIndex] && ( m_flRestartRoundTime > gpGlobals->curtime + nReadyCountdownMinimum ) )
+			{
+				float flReduceBy = nReadyCountdownReducePerPlayer;
+				if ( m_flRestartRoundTime < ( gpGlobals->curtime + nReadyCountdownReducePerPlayer + nReadyCountdownMinimum ) )
 				{
-					// Never reduce below 60 seconds remaining
-					flReduceBy = m_flRestartRoundTime - gpGlobals->curtime - 60.f;
+					// Never reduce below tf_ready_countdown_minimum seconds remaining
+					flReduceBy = ( m_flRestartRoundTime - gpGlobals->curtime - nReadyCountdownMinimum );
 				}
 
 				m_flRestartRoundTime -= flReduceBy;
@@ -2771,8 +2794,6 @@ CTFGameRules::CTFGameRules()
 
 	SetCTFCaptureBonusTime( -1 );
 
-	m_hasSpawnedToy = false;
-
 	m_flCapInProgressBuffer = 0.f;
 
 	m_doomsdaySetupTimer.Invalidate();
@@ -2889,7 +2910,8 @@ CTFGameRules::CTFGameRules()
 
 	for ( int i = 0; i < TF_TEAM_COUNT; i++ )
 	{
-		m_bHasSpawnedSoccerBall[i] = false;
+		m_bHasSpawnedSoccerBall[ i ] = false;
+		m_hasSpawnedToy[ i ] = false;
 	}
 
 	m_flCheckPlayersConnectingTime = 0;
@@ -3211,7 +3233,12 @@ CTFGameRules::EUserNextMapVote CTFGameRules::GetWinningVote( int (&nVotes)[ EUse
 #endif
 
 		nTotalPlayers++;
-		nVotes[ TFGameRules()->PlayerNextMapVoteState( iPlayerIndex ) ]++;
+		EUserNextMapVote eVote = TFGameRules()->PlayerNextMapVoteState( iPlayerIndex );
+		if ( eVote < 0 || eVote >= NUM_VOTE_STATES )
+		{
+			eVote = USER_NEXT_MAP_VOTE_UNDECIDED;
+		}
+		nVotes[ eVote ]++;
 	}
 
 	if ( nVotes[ USER_NEXT_MAP_VOTE_UNDECIDED ] == nTotalPlayers )
@@ -3947,10 +3974,10 @@ void CTFGameRules::CleanUpMap( void )
 	}
 
 #ifdef GAME_DLL
-	m_hasSpawnedToy = false;
 	for ( int i = 0; i < TF_TEAM_COUNT; i++ )
 	{
-		m_bHasSpawnedSoccerBall[i] = false;
+		m_bHasSpawnedSoccerBall[ i ] = false;
+		m_hasSpawnedToy[ i ] = false;
 	}
 #endif
 }
@@ -5032,7 +5059,10 @@ void CTFGameRules::RadiusDamage( const CTakeDamageInfo &info, const Vector &vecS
 //-----------------------------------------------------------------------------
 bool CTFGameRules::ApplyOnDamageModifyRules( CTakeDamageInfo &info, CBaseEntity *pVictimBaseEntity, bool bAllowDamage )
 {
-	if (!info.GetDamageForForceCalc()) info.SetDamageForForceCalc( info.GetDamage() );
+	if ( !info.GetDamageForForceCalc() )
+	{
+		info.SetDamageForForceCalc( info.GetDamage() );
+	}
 	bool bDebug = tf_debug_damage.GetBool();
 
 	CTFPlayer *pVictim = ToTFPlayer( pVictimBaseEntity );
@@ -9609,10 +9639,22 @@ void CTFGameRules::PlayerKilled( CBasePlayer *pVictim, const CTakeDamageInfo &in
 	CTFPlayer *pTFPlayerScorer = ToTFPlayer( pScorer );
 	if ( pScorer )
 	{	
-		CalcDominationAndRevenge( pTFPlayerScorer, info.GetWeapon(), pTFPlayerVictim, false, &iDeathFlags );
+		// Credit the same weapon the strange kill tracking below does (wrangled sentry kills go to the
+		// Wrangler, deflected projectiles go to the deflecting weapon), falling back to the raw damage
+		// weapon for cosmetic kills like the Mantreads.
+		CBaseEntity *pScorerKillEaterWeapon = GetKilleaterWeaponFromDamageInfo( &info );
+		if ( !pScorerKillEaterWeapon )
+		{
+			pScorerKillEaterWeapon = info.GetWeapon();
+		}
+
+		CalcDominationAndRevenge( pTFPlayerScorer, pScorerKillEaterWeapon, pTFPlayerVictim, false, &iDeathFlags );
 		if ( pAssister )
 		{
-			CalcDominationAndRevenge( pAssister, info.GetWeapon(), pTFPlayerVictim, true, &iDeathFlags );
+			// No strange credit for assisted dominations/revenge. The damage weapon belongs to the scorer
+			// (the GC rejects it since the assister doesn't own it), and we don't track which of the
+			// assister's weapons contributed -- their active weapon may not be the one they used.
+			CalcDominationAndRevenge( pAssister, NULL, pTFPlayerVictim, true, &iDeathFlags );
 		}
 	}
 	pTFPlayerVictim->SetDeathFlags( iDeathFlags );	
@@ -10420,6 +10462,10 @@ const char *CTFGameRules::GetKillingWeaponName( const CTakeDamageInfo &info, CTF
 	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_TAUNTATK_TRICKSHOT )
 	{
 		killer_weapon_name = "tf_weapon_taunt_trickshot";
+	}
+	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_NUTCRACKER )
+	{
+		killer_weapon_name = "nutcracker";
 	}
 	else if ( pScorer && pInflictor && ( pInflictor == pScorer ) )
 	{
@@ -12558,10 +12604,10 @@ void CTFGameRules::ManageServerSideVoteCreation( void )
 //-----------------------------------------------------------------------------
 void CTFGameRules::RoundRespawn( void )
 {
-	m_hasSpawnedToy = false;
 	for ( int i = 0; i < TF_TEAM_COUNT; i++ )
 	{
-		m_bHasSpawnedSoccerBall[i] = false;
+		m_bHasSpawnedSoccerBall[ i ] = false;
+		m_hasSpawnedToy[ i ] = false;
 	}
 
 	// remove any buildings, grenades, rockets, etc. the player put into the world
@@ -12762,11 +12808,26 @@ void CTFGameRules::ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValu
 		}
 		else if ( FStrEq( pszCommand, "TestItems" ) )
 		{
-			pTFPlayer->ItemTesting_Start( pKeyValues );
+			// KeyValues from ClientCommand don't use the global symbol table and their strings/symbols vanish, which
+			// breaks the itemtest machinery.  This behavior is to avoid malicious clients filling our string cache, but
+			// breaks code like itemtest that thinks any KV object name string has infinite lifetime.
+			//
+			// Make a clean copy of the keyvalues to get around that, but first make sure this is a listen server host
+			// so we don't re-create said security issue.
+			if ( pTFPlayer == UTIL_GetListenServerHost() )
+			{
+				KeyValuesAD keyValuesCopyWithGlobalStrings( pKeyValues->MakeCopy() );
+				pTFPlayer->ItemTesting_Start( keyValuesCopyWithGlobalStrings );
+			}
 		}
 		else if ( FStrEq( pszCommand, "TestItemsBotUpdate" ) )
 		{
-			ItemTesting_SetupFromKV( pKeyValues );
+			if ( pTFPlayer == UTIL_GetListenServerHost() )
+			{
+				// See TestItems comment
+				KeyValuesAD keyValuesCopyWithGlobalStrings( pKeyValues->MakeCopy() );
+				ItemTesting_SetupFromKV( keyValuesCopyWithGlobalStrings );
+			}
 		}
 		else if ( FStrEq( pszCommand, "use_action_slot_item_server" ) )
 		{
@@ -17420,12 +17481,67 @@ static CPhysicsProp *CreatePhysicsToy( const char* pszModelName, const Vector &v
 
 CPhysicsProp *CreateBeachBall( const Vector &vSpawnPos, const QAngle &qSpawnAngles )
 {
-	return CreatePhysicsToy( "models/props_gameplay/ball001.mdl", vSpawnPos, qSpawnAngles );
+	CPhysicsProp *pBall = CreatePhysicsToy( "models/props_gameplay/ball001.mdl", vSpawnPos, qSpawnAngles );
+	if ( !pBall )
+		return NULL;
+
+	IPhysicsObject *pHullObject = pBall->VPhysicsGetObject();
+	if ( !pHullObject )
+		return pBall;
+
+	float flRadius = pBall->CollisionProp()->OBBMaxs().x;
+	if ( flRadius <= 0.0f )
+		return pBall;
+
+	solid_t solid;
+	if ( !PhysModelParseSolid( solid, pBall, pBall->GetModelIndex() ) )
+		return pBall;
+
+	// vphysics doesn't support drag on spheres, so approximate it with damping
+	const float flDragReferenceSpeed = 5.0f;
+	const float flDragReferenceSpin = 3.0f;
+	const float flRadiusMeters = flRadius * 0.0254f;
+	const float flProjectedArea = M_PI * flRadiusMeters * flRadiusMeters;
+	const float flAngularDragBasis = 7.2f * flRadiusMeters * flRadiusMeters * flRadiusMeters / solid.params.mass;
+	solid.params.damping += solid.params.dragCoefficient * flProjectedArea / solid.params.mass * flDragReferenceSpeed;
+	solid.params.rotdamping += 2.0f * solid.params.dragCoefficient * flAngularDragBasis * flDragReferenceSpin;
+
+	IPhysicsObject *pSphereObject = PhysSphereCreate( pBall, flRadius, pBall->GetAbsOrigin(), solid );
+	if ( !pSphereObject )
+		return pBall;
+
+	pSphereObject->SetCallbackFlags( pHullObject->GetCallbackFlags() );
+	pSphereObject->SetGameFlags( pHullObject->GetGameFlags() );
+	pSphereObject->SetContents( pHullObject->GetContents() );
+
+	pBall->VPhysicsDestroyObject();
+	pBall->VPhysicsSetObject( pSphereObject );
+	pBall->SetMoveType( MOVETYPE_VPHYSICS );
+	pSphereObject->Wake();
+
+	return pBall;
 }
 
 CPhysicsProp *CreateSoccerBall( const Vector &vSpawnPos, const QAngle &qSpawnAngles )
 {
 	return CreatePhysicsToy( "models/player/items/scout/soccer_ball.mdl", vSpawnPos, qSpawnAngles );
+}
+
+void ApplyProjectileImpulseToPhysicsProp( CBaseEntity *pTarget, const Vector &vecDir, const Vector &vecPos, float flScale /*= 1.0f*/ )
+{
+	if ( !pTarget || pTarget->IsPlayer() || ( pTarget->GetMoveType() != MOVETYPE_VPHYSICS ) )
+		return;
+
+	if ( g_pPasstimeLogic && ( g_pPasstimeLogic->GetBall() == pTarget ) )
+		return;
+
+	IPhysicsObject *pPhysics = pTarget->VPhysicsGetObject();
+	if ( !pPhysics || !pPhysics->IsMoveable() )
+		return;
+
+	CTakeDamageInfo info;
+	CalculateBulletDamageForce( &info, TF_AMMO_PRIMARY, vecDir, vecPos, flScale );
+	pPhysics->ApplyForceOffset( info.GetDamageForce(), info.GetDamagePosition() );
 }
 
 

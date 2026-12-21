@@ -64,6 +64,13 @@ END_DATADESC()
 
 #define LUNCHBOX_DROP_MODEL  "models/items/plate.mdl"
 
+#define LUNCHBOX_DROP_MODEL_FESTIVIZED  "models/items/plate_festivized.mdl"
+#define LUNCHBOX_STEAK_DROP_MODEL_FESTIVIZED  "models/workshop/weapons/c_models/c_buffalo_steak/plate_buffalo_steak_festivized.mdl"
+#define LUNCHBOX_ROBOT_DROP_MODEL_FESTIVIZED  "models/items/plate_robo_sandwich_festivized.mdl"
+#define LUNCHBOX_CHOCOLATE_BAR_DROP_MODEL_FESTIVIZED		"models/workshop/weapons/c_models/c_chocolate/plate_chocolate_festivized.mdl"
+#define LUNCHBOX_BANANA_DROP_MODEL_FESTIVIZED  "models/items/banana/plate_banana_festivized.mdl"
+#define LUNCHBOX_FISHCAKE_DROP_MODEL_FESTIVIZED	"models/workshop/weapons/c_models/c_fishcake/plate_fishcake_festivized.mdl"
+
 #define LUNCHBOX_DROPPED_MINS	Vector( -17, -17, -10 )
 #define LUNCHBOX_DROPPED_MAXS	Vector( 17, 17, 10 )
 

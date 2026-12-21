@@ -533,7 +533,7 @@ bool CBaseGameStats::UploadStatsFileNOW( void )
 
 	// Update the registry
 #ifndef SWDS
-	IRegistry *reg = InstanceRegistry( "Steam" );
+	IRegistry *reg = InstanceRegistry( g_pFullFileSystem, "Steam" );
 	Assert( reg );
 	reg->WriteInt( GetStatUploadRegistryKeyName(), CBGSDriver.m_tLastUpload );
 	ReleaseInstancedRegistry( reg );

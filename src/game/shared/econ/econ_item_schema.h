@@ -956,6 +956,13 @@ struct poseparamtable_t
 class CEconStyleInfo
 {
 public:
+	// A bodygroup set to an explicit submodel index while this style is active.
+	struct ForcedBodygroup_t
+	{
+		CUtlString m_strName;
+		int m_iValue;
+	};
+
 	CEconStyleInfo()
 	{
 		for ( int i = 0; i < TEAM_VISUAL_SECTIONS; i++ )
@@ -968,6 +975,7 @@ public:
 		m_pszBasePlayerModel = NULL;
 		m_bIsSelectable = true;
 		m_bUseSmokeParticleEffect = true;
+		m_bUseCoinParticleEffect = true;
 		m_pszInventoryImage = NULL;
 
 		m_pszBodygroupName = NULL;
@@ -1004,8 +1012,10 @@ public:
 	const char *GetName() const { return m_pszName; }
 	const char *GetBasePlayerDisplayModel() const { return m_pszBasePlayerModel; }
 	const CUtlVector<CUtlString>& GetAdditionalHideBodygroups() const { return m_vecAdditionalHideBodygroups; }
+	const CUtlVector<ForcedBodygroup_t>& GetAdditionalForcedBodygroups() const { return m_vecAdditionalForcedBodygroups; }
 	bool IsSelectable() const { return m_bIsSelectable; }
 	bool UseSmokeParticleEffect() const { return m_bUseSmokeParticleEffect; }
+	bool UseCoinParticleEffect() const { return m_bUseCoinParticleEffect; }
 	const char *GetInventoryImage() const { return m_pszInventoryImage; }
 
 	const char *GetBodygroupName() const { return m_pszBodygroupName; }
@@ -1024,11 +1034,13 @@ protected:
 	bool m_bIsSelectable;
 	const char *m_pszInventoryImage;
 	bool m_bUseSmokeParticleEffect;
+	bool m_bUseCoinParticleEffect;
 
 	const char *m_pszBodygroupName;
 	int m_iBodygroupSubmodelIndex;
 
 	CUtlVector<CUtlString> m_vecAdditionalHideBodygroups;
+	CUtlVector<ForcedBodygroup_t> m_vecAdditionalForcedBodygroups;
 
 private:
 
@@ -2887,6 +2899,12 @@ private:
 	// Contains the list of attribute definitions read in from all data files.
 	CUtlMap<int, CEconItemAttributeDefinition, int >	m_mapAttributes;
 
+	// Case-insensitive lookup of attribute definition name -> index into m_mapAttributes.
+	CUtlDict< int >										m_dictAttributesByName;
+
+	// Flat lookup of attribute definition index -> definition, pointing into m_mapAttributes. NULL for unused indices.
+	CUtlVector< CEconItemAttributeDefinition * >		m_vecAttributesByIndex;
+
 	// Contains the list of item recipes read in from all data files.
 	RecipeDefinitionMap_t								m_mapRecipes;
 
@@ -2983,14 +3001,16 @@ template < class T >
 class CSchemaFieldHandle
 {
 public:
+	// Resolved lazily on first use -- these are frequently static/global, and may be constructed before the schema
+	// itself.  The schema's reset count is always non-zero once constructed, so generation 0 forces a lookup.
 	explicit CSchemaFieldHandle( const char *szName )
 		: m_szName( szName )
-	{
-		m_pRef = GetTypedRef();
-		m_unSchemaGeneration = GEconItemSchema().GetResetCount();
+		, m_pRef( NULL )
+		, m_unSchemaGeneration( 0 )
 #if _DEBUG
-		m_unVersion_Debug = GEconItemSchema().GetVersion();
+		, m_unVersion_Debug( 0 )
 #endif
+	{
 	}
 
 	operator const T *( void ) const
@@ -3135,5 +3155,28 @@ bool IsUnusualAttribute( const CEconItemAttributeDefinition *pAttrDef );
 bool ItemHasUnusualAttribute( const IEconItemInterface *pItem, const CEconItemAttributeDefinition **pUnusualAttribute = NULL, uint32 *pUnAttributeValue = NULL );
 bool CheckValveSignature(const void *data, uint32 nDataSize, const void *signature, uint32 nSignatureSize);
 bool TF_CheckSignature(const char* fileName, const char *pathID, CUtlBuffer& bufRawData);
+
+// The function will determine whether the date and time falls within DST or not.
+// The timestamp returned will thus be the input converted to PST or PDT as required.
+RTime32 RTime32FromPacificTimeFmtString( const char *pchFmt, const char *pchDate );
+
+// The passed in string should be one of the formats: "YYYY-MM-DD", "YYYY-MM-DD hh:mm",
+// "YYYY-MM-DD hh:mm:ss" with optional AM/PM if hour is included i.e. "YYYY-MM-DD hh:mm PM".
+// If PDT or PST is not added as a suffix to the string (e.g. "YYYY-MM-DD hh:mm PDT")
+// then the function will determine whether the date and time falls within DST or not.
+// The timestamp returned will thus be the input converted to PST or PDT as required.
+FORCEINLINE RTime32 RTime32FromPacificTimeString( const char *pchDate ) { return RTime32FromPacificTimeFmtString( nullptr, pchDate ); }
+
+// Falls back to RTime32FromString if it fails (or if we're on the GC)
+FORCEINLINE RTime32 RTime32FromPacificTimeStringWithFallback( const char *pchDate )
+{
+	RTime32 rtVal = RTime32FromPacificTimeString( pchDate );
+	if ( rtVal != k_RTime32Nil )
+		return rtVal;
+	return CRTime::RTime32FromString( pchDate );
+
+}
+
+RTime32 RTime32FromNumberOrPacificTimeString( const char *pszKey, RTime32 rtDefault = 0 );
 
 #endif //ECONITEMSCHEMA_H

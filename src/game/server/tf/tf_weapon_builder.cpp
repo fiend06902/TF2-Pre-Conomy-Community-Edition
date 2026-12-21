@@ -206,7 +206,7 @@ Activity CTFWeaponBuilder::GetDrawActivity( void )
 	CTFPlayer *pOwner = ToTFPlayer( GetOwner() );
 
 	// hax alert! use the one handed sapper deploy if we're invis
-	if ( pOwner && pOwner->m_Shared.InCond( TF_COND_STEALTHED ) && GetType() == OBJ_ATTACHMENT_SAPPER )
+	if ( pOwner && ( pOwner->m_Shared.InCond( TF_COND_STEALTHED ) || pOwner->m_Shared.IsFeignDeathReady() ) && GetType() == OBJ_ATTACHMENT_SAPPER )
 	{
 		return ACT_VM_DRAW_DEPLOYED;
 	}

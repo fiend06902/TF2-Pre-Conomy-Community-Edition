@@ -1003,6 +1003,8 @@ void CTFPlayerModelPanel::EquipItem( CEconItemView *pItem )
 					Warning( "econ item definition '%s' attachment (team %d idx %d) has no model\n", pItemDef->GetDefinitionName(), iTeam, i );
 					continue;
 				}
+
+				LoadAndAttachAdditionalModel( pModel->m_pszModelName, pItem );
 			}
 		}
 	}

@@ -543,7 +543,7 @@ void CTFWearable::UpdateDisguiseForcedBodygroups( CTFPlayer *pTFOwner, CTFPlayer
 			continue;
 
 #ifdef CLIENT_DLL
-		if ( pWearable->EntityDeemedInvalid() || pWearable->ShouldHideForVisionFilterFlags() )
+		if ( pWearable->EntityDeemedInvalid() )
 			continue;
 #endif
 

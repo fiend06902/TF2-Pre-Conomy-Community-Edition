@@ -140,13 +140,6 @@ CTFPlayerModelPanel::CTFPlayerModelPanel( vgui::Panel *pParent, const char *pNam
 	m_bDrawActionSlotEffects = false;
 	m_bDrawTauntParticles = false;
 	m_strPlayerModelOverride = "";
-
-	m_StatTrackModel.m_bDisabled = true;
-	m_StatTrackModel.m_pStudioHdr = NULL;
-	m_StatTrackModel.m_unMdlCacheSerial = 0;
-	m_StatTrackModel.m_flCycleStartTime = 0.f;
-	SetIdentityMatrix( m_StatTrackModel.m_MDLToWorld );
-	m_flStatTrackScale = 1.0f;
 }
 
 //-----------------------------------------------------------------------------
@@ -154,9 +147,6 @@ CTFPlayerModelPanel::CTFPlayerModelPanel( vgui::Panel *pParent, const char *pNam
 //-----------------------------------------------------------------------------
 CTFPlayerModelPanel::~CTFPlayerModelPanel( void )
 {
-	delete m_StatTrackModel.m_pStudioHdr;
-	m_StatTrackModel.m_pStudioHdr = NULL;
-
 	m_vecItemsLoaded.PurgeAndDeleteElements();
 	m_ItemsToCarry.PurgeAndDeleteElements();
 
@@ -529,9 +519,6 @@ void CTFPlayerModelPanel::SwitchHeldItemTo( CEconItemView *pItem )
 	m_nBody = 0;
 
 	ClearScene();
-
-	//purge weapon attachments
-	m_AttachedModels.Purge();
 
 	m_pHeldItem = pItem;
 	// force yeti model for yeti taunt item
@@ -1016,18 +1003,6 @@ void CTFPlayerModelPanel::EquipItem( CEconItemView *pItem )
 					Warning( "econ item definition '%s' attachment (team %d idx %d) has no model\n", pItemDef->GetDefinitionName(), iTeam, i );
 					continue;
 				}
-
-				int iIndex = m_AttachedModels.AddToTail();
-				MDLHandle_t hFoundMDL = mdlcache->FindMDL( pModel->m_pszModelName );
-				MDLHandle_t hMDL = mdlcache->IsErrorModel( hFoundMDL ) ? MDLHANDLE_INVALID : hFoundMDL;
-				m_AttachedModels[iIndex].m_MDL.SetMDL( hMDL );
-				m_AttachedModels[iIndex].m_MDL.m_nSkin = ( ( pItem->GetSkin( m_iTeam ) != -1 ) ? pItem->GetSkin( m_iTeam ) : ( ( m_iTeam == TF_TEAM_RED ) ? 0 : 1 ) );
-				mdlcache->Release( hFoundMDL ); // counterbalance addref from within FindMDL (even for the error model)
-
-				m_AttachedModels[iIndex].m_MDL.m_pProxyData = static_cast<IClientRenderable*>( pItem );
-				m_AttachedModels[iIndex].m_bDisabled = false;
-				m_AttachedModels[iIndex].m_MDL.m_nSequence = ACT_IDLE;
-				SetIdentityMatrix( m_AttachedModels[iIndex].m_MDLToWorld );
 			}
 		}
 	}

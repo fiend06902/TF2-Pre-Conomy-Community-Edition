@@ -1896,8 +1896,6 @@ const CEconItemDefinition *GetPaintItemDefinitionForPaintedItem( const IEconItem
 	attrib_value_t unPaintRGBAttrBits;
 	if ( !pAttribDef_Paint || !pEconItem->FindAttribute( pAttribDef_Paint, &unPaintRGBAttrBits ) )
 		return NULL;
-
-	return GetItemSchema()->GetPaintCanItemDefinition( unPaintRGBAttrBits );
 }
 
 //-----------------------------------------------------------------------------

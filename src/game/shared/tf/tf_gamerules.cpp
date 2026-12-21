@@ -1255,7 +1255,6 @@ IMPLEMENT_NETWORKCLASS_ALIASED( TFGameRulesProxy, DT_TFGameRulesProxy )
 BEGIN_SIMPLE_DATADESC( CTFGameRules )
 	DEFINE_AUTO_ARRAY( m_pszTeamGoalStringRed, FIELD_CHARACTER ),
 	DEFINE_AUTO_ARRAY( m_pszTeamGoalStringBlue, FIELD_CHARACTER ),
-	DEFINE_AUTO_ARRAY( m_pszCustomUpgradesFile, FIELD_CHARACTER ),
 END_DATADESC()
 
 BEGIN_DATADESC( CTFGameRulesProxy )
@@ -17530,9 +17529,6 @@ CPhysicsProp *CreateSoccerBall( const Vector &vSpawnPos, const QAngle &qSpawnAng
 void ApplyProjectileImpulseToPhysicsProp( CBaseEntity *pTarget, const Vector &vecDir, const Vector &vecPos, float flScale /*= 1.0f*/ )
 {
 	if ( !pTarget || pTarget->IsPlayer() || ( pTarget->GetMoveType() != MOVETYPE_VPHYSICS ) )
-		return;
-
-	if ( g_pPasstimeLogic && ( g_pPasstimeLogic->GetBall() == pTarget ) )
 		return;
 
 	IPhysicsObject *pPhysics = pTarget->VPhysicsGetObject();

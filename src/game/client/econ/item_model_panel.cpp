@@ -17,7 +17,6 @@
 #include "vgui_controls/Label.h"
 #include "vgui_controls/Button.h"
 #include "econ_item_system.h"
-#include "econ_paintkit.h"
 #include "ienginevgui.h"
 #include "VGuiMatSurface/IMatSystemSurface.h"
 #include "renderparm.h"
@@ -376,24 +375,6 @@ void CEmbeddedItemModelPanel::SetItem( CEconItemView *pItem )
 				}
 
 				int iTeam = TEAM_UNASSIGNED;
-
-				// If we have a team color selector panel, we want to use the color defined by that panel
-				CSchemaAttributeDefHandle pAttrTeamColoredPaintkit( "has team color paintkit" );
-				uint32 iHasTeamColoredPaintkit = 0;
-				bool bShowTeamButton = m_pItem && FindAttribute_UnsafeBitwiseCast<attrib_value_t>( m_pItem, pAttrTeamColoredPaintkit, &iHasTeamColoredPaintkit ) && iHasTeamColoredPaintkit > 0;
-				if ( !bShowTeamButton ) {
-					uint32 unPaintKitIndex = 0;
-					bool bPaintkit = false;
-					bPaintkit = pItem && GetPaintKitDefIndex( pItem, &unPaintKitIndex );
-					if ( bPaintkit )
-					{
-						const CPaintKitDefinition *pPaintKitDef = GetProtoScriptObjDefManager()->GetTypedDefinition< CPaintKitDefinition >( unPaintKitIndex );
-						bShowTeamButton |= pPaintKitDef && pPaintKitDef->BHasTeamTextures();
-					}
-				}
-				if ( bShowTeamButton ) {
-					iTeam = m_pItem->GetTeamNumber();
-				}
 
 #ifdef TF_CLIENT_DLL
 				// If we aren't in a game we default to previewing the red team skin.

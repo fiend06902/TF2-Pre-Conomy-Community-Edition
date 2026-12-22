@@ -77,6 +77,9 @@ public:
 	virtual bool	CanDeploy( void )								{ return false; }
 
 	virtual const char *GetViewModel( int viewmodelindex  ) const;
+#ifdef CLIENT_DLL
+	virtual bool	AttachmentModelsShouldBeVisible( void ) OVERRIDE;
+#endif
 
 #ifndef CLIENT_DLL
 	virtual void	GetControlPanelInfo( int nPanelIndex, const char *&pPanelName );

@@ -97,6 +97,10 @@ const char *CTFWeaponInvis::GetViewModel( int viewmodelindex  ) const
 	const CEconItemView *pItem = GetAttributeContainer()->GetItem();
 	if ( pItem->IsValid() )
 	{
+		if ( pItem->GetStaticData()->ShouldAttachToHands() )
+		{
+			return BaseClass::GetViewModel( viewmodelindex );
+		}
 		int iClass = 0;
 		int iTeam = 0;
 		CTFPlayer *pTFPlayer = ToTFPlayer( GetOwnerEntity() );
@@ -106,11 +110,26 @@ const char *CTFWeaponInvis::GetViewModel( int viewmodelindex  ) const
 			iTeam = pTFPlayer->GetTeamNumber();
 		}
 
-		return pItem->GetPlayerDisplayModel( iClass, iTeam );
+		const char *pszModel = pItem->GetPlayerDisplayModel( iClass, iTeam );
+		if ( pszModel && pszModel[0] )
+		{
+			return pszModel;
+		}
 	}
 
 	return BaseClass::GetViewModel( viewmodelindex );
 }
+
+#ifdef CLIENT_DLL
+bool CTFWeaponInvis::AttachmentModelsShouldBeVisible( void )
+{
+	CTFPlayer *pOwner = ToTFPlayer( GetOwner() );
+	if ( !pOwner )
+		return false;
+
+	return pOwner->GetOffHandWeapon() == this && IsWeaponVisible() && !IsBeingRepurposedForTaunt();
+}
+#endif // CLIENT_DLL
 
 //-----------------------------------------------------------------------------
 // Purpose: Show/hide weapon and corresponding view model if any

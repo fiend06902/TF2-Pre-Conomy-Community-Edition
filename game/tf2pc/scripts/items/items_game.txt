@@ -2785,7 +2785,8 @@
 			"image_inventory"	"backpack/weapons/c_models/c_backburner/c_backburner"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_flamethrower.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_flamethrower/c_flamethrower.mdl"
 			"item_quality"	"unique"
 			"propername"	"1"
 			"min_ilevel"	"1"
@@ -2803,19 +2804,6 @@
 				"sound_single_shot"	"Weapon_BackBurner.FireStart"
 				"sound_special1"	"Weapon_BackBurner.FireLoop"
 				"sound_burst"	"Weapon_BackBurner.FireLoopCrit"
-				"attached_models"
-				{
-					"0"
-					{
-						"model"		"models/weapons/c_models/c_v_backburner/c_v_backburner.mdl"
-						"model_display_flags"	"2"
-					}
-					"1"
-					{
-						"model"		"models/weapons/c_models/c_backburner/c_backburner.mdl"
-						"model_display_flags"	"1"
-					}
-				}
 			}
 			"mouse_pressed_sound"	"ui/item_heavy_gun_pickup.wav"
 			"drop_sound"		"ui/item_heavy_gun_drop.wav"
@@ -2850,9 +2838,8 @@
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"inspect_panel_dist"        "45"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_bat_scout.mdl"
-			"model_world"	"models/weapons/w_models/w_bat.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_bat.mdl"
 			"used_by_classes"
 			{
 				"scout"	"1"
@@ -3138,9 +3125,8 @@
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"inspect_panel_dist" 				"42"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_bonesaw_medic.mdl"
-			"model_world"	"models/weapons/w_models/w_bonesaw.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_bonesaw/c_bonesaw.mdl"
 			"used_by_classes"
 			{
 				"medic"	"1"
@@ -3189,8 +3175,9 @@
 			"image_inventory"	"backpack/weapons/w_models/w_bottle"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"  
-			"inspect_panel_dist" 				"30"	
-			"model_player"	"models/weapons/w_models/w_bottle.mdl"				
+			"inspect_panel_dist" 				"30"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_bottle/c_bottle.mdl"	
 			"used_by_classes"
 			{
 				"demoman"	"1"
@@ -3382,9 +3369,8 @@
 			"image_inventory"	"backpack/weapons/w_models/w_machete"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_machete_sniper.mdl"
-			"model_world"	"models/weapons/w_models/w_machete.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_machete/c_machete.mdl"
 			"used_by_classes"
 			{
 				"sniper"	"1"
@@ -3921,9 +3907,8 @@
 			"image_inventory"	"backpack/weapons/c_models/c_fireaxe_pyro/c_fireaxe_pyro"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"attach_to_hands"	"2"
-			"model_player"		"models/weapons/v_models/v_fireaxe_pyro.mdl"
-			"model_world"		"models/weapons/w_models/w_fireaxe.mdl"
+			"attach_to_hands"	"1"
+			"model_player"		"models/weapons/c_models/c_fireaxe_pyro/c_fireaxe_pyro.mdl"
 			"used_by_classes"
 			{
 				"pyro"	"1"
@@ -4021,7 +4006,8 @@
 			"image_inventory"	"backpack/weapons/c_models/c_flamethrower/c_flamethrower"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_flamethrower.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_flamethrower/c_flamethrower.mdl"
 			"static_attrs"
 			{
 				"weapon_stattrak_module_scale"			"1"
@@ -4384,7 +4370,8 @@
 			"image_inventory"	"backpack/weapons/w_models/w_grenadelauncher"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_grenadelauncher.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_grenadelauncher/c_grenadelauncher.mdl"
 			"inspect_panel_dist" "55"
 			"used_by_classes"
 			{
@@ -4555,7 +4542,9 @@
 			"image_inventory"	"backpack/weapons/c_models/c_spy_watch/parts/c_spy_watch"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
+			"attach_to_hands"	"2"
 			"model_player"	"models/weapons/v_models/v_watch_spy.mdl"
+			"model_world"	""
 			"used_by_classes"
 			{
 				"spy"	"1"
@@ -4751,7 +4740,8 @@
 			"image_inventory"	"backpack/weapons/w_models/w_knife"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_knife.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_knife/c_knife.mdl"
 			"used_by_classes"
 			{
 				"spy"	"1"
@@ -4797,9 +4787,8 @@
 			"image_inventory"	"backpack/weapons/c_models/c_overhealer/c_overhealer"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_medigun_medic.mdl"
-			"model_world"	"models/weapons/w_models/w_medigun.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_medigun/c_medigun.mdl"
 			"item_quality"	"unique"
 			"propername"	"1"
 			"min_ilevel"	"8"
@@ -4842,19 +4831,6 @@
 			}
 			"visuals_red"
 			{
-				"attached_models"
-				{
-					"0"
-					{
-						"model"		"models/weapons/c_models/c_v_overhealer/c_v_overhealer.mdl"
-						"model_display_flags"	"2"
-					}
-					"1"
-					{
-						"model"		"models/weapons/c_models/c_overhealer/c_overhealer.mdl"
-						"model_display_flags"	"1"
-					}
-				}
 				"custom_particlesystem"
 				{
 					"system"	"medicgun_beam_attrib_overheal_red"
@@ -4862,19 +4838,6 @@
 			}
 			"visuals_blu"
 			{
-				"attached_models"
-				{
-					"0"
-					{
-						"model"		"models/weapons/c_models/c_v_overhealer/c_v_overhealer.mdl"
-						"model_display_flags"	"2"
-					}
-					"1"
-					{
-						"model"		"models/weapons/c_models/c_overhealer/c_overhealer.mdl"
-						"model_display_flags"	"1"
-					}
-				}
 				"custom_particlesystem"
 				{
 					"system"	"medicgun_beam_attrib_overheal_blue"
@@ -5009,9 +4972,8 @@
 			"image_inventory"	"backpack/weapons/c_models/c_medigun/c_medigun"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_medigun_medic.mdl"
-			"model_world"	"models/weapons/w_models/w_medigun.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_medigun/c_medigun.mdl"
 			"used_by_classes"
 			{
 				"medic"	"1"
@@ -5082,7 +5044,8 @@
 			"image_inventory"	"backpack/weapons/w_models/w_minigun"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_minigun.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_minigun/c_minigun.mdl"
 			"inspect_panel_dist" "88"
 			"used_by_classes"
 			{
@@ -5530,7 +5493,8 @@
 			"min_ilevel"	"1"
 			"max_ilevel"	"99"
 			"image_inventory"	"backpack/weapons/w_models/w_revolver"
-			"model_player"	"models/weapons/w_models/w_revolver.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_revolver/c_revolver.mdl"
 			"inspect_panel_dist" "31"
 			"used_by_classes"
 			{
@@ -5578,9 +5542,8 @@
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"inspect_panel_dist" "68"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_rocketlauncher_soldier.mdl"
-			"model_world"	"models/weapons/w_models/w_rocketlauncher.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_rocketlauncher/c_rocketlauncher.mdl"
 			"used_by_classes"
 			{
 				"soldier"	"1"
@@ -5775,9 +5738,8 @@
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"inspect_panel_dist" 			"25"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_sapper_spy.mdl"
-			"model_world"	"models/weapons/w_models/w_sapper.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_sapper/c_sapper.mdl"
 			"used_by_classes"
 			{
 				"spy"	"1"
@@ -5828,9 +5790,8 @@
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"inspect_panel_dist" "35"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_scattergun_scout.mdl"
-			"model_world"	"models/weapons/w_models/w_scattergun.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_scattergun.mdl"
 			"used_by_classes"
 			{
 				"scout"	"1"
@@ -6040,9 +6001,8 @@
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"inspect_panel_dist" "45"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_shovel_soldier.mdl"
-			"model_world"	"models/weapons/w_models/w_shovel.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_shovel/c_shovel.mdl"
 			"used_by_classes"
 			{
 				"soldier"	"1"
@@ -6083,7 +6043,8 @@
 			"image_inventory"	"backpack/weapons/w_models/w_smg"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_smg.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_smg/c_smg.mdl"
 			"used_by_classes"
 			{
 				"sniper"	"1"
@@ -6185,9 +6146,8 @@
 			"image_inventory"	"backpack/weapons/w_models/w_stickybomb_launcher"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_stickybomb_launcher_demo.mdl"
-			"model_world"	"models/weapons/w_models/w_stickybomb_launcher.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_stickybomb_launcher/c_stickybomb_launcher.mdl"
 			"inspect_panel_dist" "50"
 			"used_by_classes"
 			{
@@ -6230,9 +6190,8 @@
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"inspect_panel_dist" 				"44"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_syringegun_medic.mdl"
-			"model_world"	"models/weapons/w_models/w_syringegun.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_syringegun/c_syringegun.mdl"
 			"used_by_classes"
 			{
 				"medic"	"1"
@@ -6718,9 +6677,8 @@
 			"image_inventory"	"backpack/weapons/w_models/w_wrench"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"attach_to_hands"	"2"
-			"model_player"	"models/weapons/v_models/v_wrench_engineer.mdl"
-			"model_world"	"models/weapons/w_models/w_wrench.mdl"
+			"attach_to_hands"	"1"
+			"model_player"	"models/weapons/c_models/c_wrench/c_wrench.mdl"
 			"used_by_classes"
 			{
 				"engineer"	"1"
@@ -6771,6 +6729,9 @@
 			"name"	"TF_WEAPON_BAT"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_bat"
+			"model_player"			"models/weapons/v_models/v_bat_scout.mdl"
+			"model_world"			"models/weapons/w_models/w_bat.mdl"
+			"attach_to_hands"		"2"
 			"baseitem" "1"
 		}
 		"1"
@@ -6778,6 +6739,9 @@
 			"name"	"TF_WEAPON_BOTTLE"
 			"first_sale_date"	"2010/09/29"
 			"prefab" "weapon_bottle"
+			"model_player"		"models/weapons/v_models/v_bottle_demoman.mdl"
+			"model_world"		"models/weapons/w_models/w_bottle.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"2"
@@ -6785,6 +6749,9 @@
 			"name"	"TF_WEAPON_FIREAXE"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_fireaxe"
+			"model_player"		"models/weapons/v_models/v_fireaxe_pyro.mdl"
+			"model_world"		"models/weapons/w_models/w_fireaxe.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"3"
@@ -6792,6 +6759,9 @@
 			"name"	"TF_WEAPON_CLUB"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_club"
+			"model_player"		"models/weapons/v_models/v_machete_sniper.mdl"
+			"model_world"		"models/weapons/w_models/w_machete.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"4"
@@ -6799,6 +6769,9 @@
 			"name"	"TF_WEAPON_KNIFE"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_knife"
+			"model_player"		"models/weapons/v_models/v_knife_spy.mdl"
+			"model_world"		"models/weapons/w_models/w_knife.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"5"
@@ -6806,6 +6779,9 @@
 			"name"	"TF_WEAPON_FISTS"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_fists"
+			"model_player"		"models/weapons/v_models/v_fist_heavy.mdl"
+			"model_world"		""
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"6"
@@ -6813,6 +6789,9 @@
 			"name"	"TF_WEAPON_SHOVEL"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_shovel"
+			"model_player"		"models/weapons/v_models/v_shovel_soldier.mdl"
+			"model_world"		"models/weapons/w_models/w_shovel.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"7"
@@ -6820,6 +6799,9 @@
 			"name"	"TF_WEAPON_WRENCH"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_wrench"
+			"model_player"		"models/weapons/v_models/v_wrench_engineer.mdl"
+			"model_world"		"models/weapons/w_models/w_wrench.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"8"
@@ -6830,6 +6812,9 @@
 			"craft_class"	"weapon"
 			"craft_material_type"	"weapon"
 			"item_quality"	"normal"
+			"model_player"		"models/weapons/v_models/v_bonesaw_medic.mdl"
+			"model_world"		"models/weapons/w_models/w_bonesaw.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 			"min_ilevel"	"1"
 			"max_ilevel"	"1"
@@ -6890,6 +6875,9 @@
 			"name"	"TF_WEAPON_SCATTERGUN"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_scattergun"
+			"model_player"		"models/weapons/v_models/v_scattergun_scout.mdl"
+			"model_world"		"models/weapons/w_models/w_scattergun.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"14"
@@ -6897,6 +6885,9 @@
 			"name"	"TF_WEAPON_SNIPERRIFLE"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_sniperrifle"
+			"model_player"		"models/weapons/v_models/v_sniperrifle_sniper.mdl"
+			"model_world"		"models/weapons/w_models/w_sniperrifle.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"15"
@@ -6904,6 +6895,9 @@
 			"name"	"TF_WEAPON_MINIGUN"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_minigun"
+			"model_player"		"models/weapons/v_models/v_minigun_heavy.mdl"
+			"model_world"		"models/weapons/w_models/w_minigun.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"16"
@@ -6934,7 +6928,9 @@
 			"image_inventory"	"backpack/weapons/w_models/w_smg"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_smg.mdl"
+			"attach_to_hands"	"2"
+			"model_player"	"models/weapons/v_models/v_smg_sniper.mdl"
+			"model_world"	"models/weapons/w_models/w_smg.mdl"
 			"used_by_classes"
 			{
 				"sniper"	"1"
@@ -6947,6 +6943,9 @@
 			"name"	"TF_WEAPON_SYRINGEGUN_MEDIC"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_syringegun"
+			"model_player"		"models/weapons/v_models/v_syringegun_medic.mdl"
+			"model_world"		"models/weapons/w_models/w_syringegun.mdl"
+			"attach_to_hands"		"2"
 			"baseitem" "1"
 		}
 		"18"
@@ -6955,6 +6954,9 @@
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_rocketlauncher"
 			"xifier_class_remap"	"rocket_launcher"
+			"model_player"		"models/weapons/v_models/v_rocketlauncher_soldier.mdl"
+			"model_world"		"models/weapons/w_models/w_rocketlauncher.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"19"
@@ -6962,6 +6964,9 @@
 			"name"	"TF_WEAPON_GRENADELAUNCHER"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_grenade_launcher"
+			"model_player"		"models/weapons/v_models/v_grenadelauncher_demo.mdl"
+			"model_world"		"models/weapons/w_models/w_grenadelauncher.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"20"
@@ -6969,6 +6974,9 @@
 			"name"	"TF_WEAPON_PIPEBOMBLAUNCHER"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_stickybomb_launcher"
+			"model_player"		"models/weapons/v_models/v_stickybomb_launcher_demo.mdl"
+			"model_world"		"models/weapons/w_models/w_stickybomb_launcher.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"21"
@@ -6976,6 +6984,9 @@
 			"name"	"TF_WEAPON_FLAMETHROWER"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_flamethrower"
+			"model_player"		"models/weapons/v_models/v_flamethrower_pyro.mdl"
+			"model_world"		"models/weapons/w_models/w_flamethrower.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"22"
@@ -7083,7 +7094,9 @@
 			"image_inventory"	"backpack/weapons/w_models/w_revolver"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_revolver.mdl"
+			"attach_to_hands"	"2"
+			"model_player"	"models/weapons/v_models/v_revolver_spy.mdl"
+			"model_world"	"models/weapons/w_models/w_revolver.mdl"
 			"used_by_classes"
 			{
 				"spy"	"1"
@@ -7109,11 +7122,12 @@
 			"baseitem" "1"
 			"min_ilevel"	"1"
 			"max_ilevel"	"1"
-			"attach_to_hands" "1"
 			"image_inventory"	"backpack/weapons/w_models/w_builder"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/c_models/c_builder/c_builder.mdl"
+			"model_player"		"models/weapons/v_models/v_builder_engineer.mdl"
+			"model_world"		"models/weapons/w_models/w_builder.mdl"
+			"attach_to_hands"	"2"
 			"used_by_classes"
 			{
 				"engineer"	"1"
@@ -7166,11 +7180,12 @@
 			"baseitem" "1"
 			"min_ilevel"	"1"
 			"max_ilevel"	"1"
-			"attach_to_hands" "1"
 			"image_inventory"	"backpack/weapons/w_models/w_pda_engineer"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/c_models/c_pda_engineer/c_pda_engineer.mdl"
+			"model_player"		"models/weapons/v_models/v_pda_engineer.mdl"
+			"model_world"		"models/weapons/w_models/w_pda_engineer.mdl"
+			"attach_to_hands"	"2"
 			"used_by_classes"
 			{
 				"engineer"	"1"
@@ -7207,7 +7222,9 @@
 			"image_inventory"	"backpack/weapons/w_models/w_cigarette_case"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_cigarette_case.mdl"
+			"attach_to_hands"	"2"
+			"model_player"	"models/weapons/v_models/v_pda_spy.mdl"
+			"model_world"	"models/weapons/w_models/w_cigarette_case.mdl"
 			"used_by_classes"
 			{
 				"spy"	"1"
@@ -7235,8 +7252,9 @@
 			"image_inventory"	"backpack/weapons/w_models/w_pda_engineer"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"attach_to_hands"	"1"
-			"model_player"	"models/weapons/c_models/c_toolbox/c_toolbox.mdl"
+			"model_player"		"models/weapons/v_models/v_toolbox_engineer.mdl"
+			"model_world"		"models/weapons/w_models/w_toolbox.mdl"
+			"attach_to_hands"	"2"
 			"used_by_classes"
 			{
 				"engineer"	"1"
@@ -7261,6 +7279,9 @@
 			"name"	"TF_WEAPON_MEDIGUN"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_medigun"
+			"model_player"		"models/weapons/v_models/v_medigun_medic.mdl"
+			"model_world"		"models/weapons/w_models/w_medigun.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"30"
@@ -7268,6 +7289,9 @@
 			"name"	"TF_WEAPON_INVIS"
 			"first_sale_date"	"2010/09/29"
 			"prefab"	"weapon_invis"
+			"model_player"	"models/weapons/v_models/v_watch_spy.mdl"
+			"model_world"	""
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 		"735"
@@ -7275,6 +7299,9 @@
 			"name"	"TF_WEAPON_BUILDER_SPY"
 			"prefab" "weapon_sapper"
 			"item_quality"	"normal"
+			"model_player"		"models/weapons/v_models/v_sapper_spy.mdl"
+			"model_world"		"models/weapons/w_models/w_sapper.mdl"
+			"attach_to_hands"	"2"
 			"baseitem" "1"
 		}
 
@@ -7284,6 +7311,41 @@
 		{
 			"name"	"The Kritzkrieg"
 			"prefab"	"weapon_kritzkrieg"
+			"model_player"		"models/weapons/v_models/v_medigun_medic.mdl"
+			"model_world"		"models/weapons/w_models/w_medigun.mdl"
+			"attach_to_hands"	"2"
+			"visuals_red"
+			{
+				"attached_models"
+				{
+					"0"
+					{
+						"model"		"models/weapons/c_models/c_v_overhealer/c_v_overhealer.mdl"
+						"model_display_flags"	"2"
+					}
+					"1"
+					{
+						"model"		"models/weapons/c_models/c_overhealer/c_overhealer.mdl"
+						"model_display_flags"	"1"
+					}
+				}
+			}
+			"visuals_blu"
+			{
+				"attached_models"
+				{
+					"0"
+					{
+						"model"		"models/weapons/c_models/c_v_overhealer/c_v_overhealer.mdl"
+						"model_display_flags"	"2"
+					}
+					"1"
+					{
+						"model"		"models/weapons/c_models/c_overhealer/c_overhealer.mdl"
+						"model_display_flags"	"1"
+					}
+				}
+			}
 			"first_sale_date"	"2010/09/29"
 		}
 		"36"
@@ -7424,7 +7486,9 @@
 			"image_inventory"	"backpack/weapons/c_models/c_backburner/c_backburner"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_flamethrower.mdl"
+			"attach_to_hands"	"2"
+			"model_player"	"models/weapons/v_models/v_flamethrower_pyro.mdl"
+			"model_world"	"models/weapons/w_models/w_flamethrower.mdl"
 			"item_quality"	"unique"
 			"propername"	"1"
 			"min_ilevel"	"10"
@@ -7488,7 +7552,9 @@
 			"image_inventory"	"backpack/weapons/c_models/c_w_ludmila/c_w_ludmila"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"	"models/weapons/w_models/w_minigun.mdl"
+			"attach_to_hands"	"2"
+			"model_player"	"models/weapons/v_models/v_minigun_heavy.mdl"
+			"model_world"	"models/weapons/w_models/w_minigun.mdl"
 			"inspect_panel_dist" "88"
 			"item_quality"	"unique"
 			"min_ilevel"	"5"
@@ -7534,7 +7600,14 @@
 						"model_display_flags"	"1"
 					}
 				}
-				"skin"	"2"
+				"styles"
+				{
+					"0"
+					{
+						"skin_red"	"10"
+						"skin_blu"	"11"
+					}
+				}
 				"sound_reload"	"Weapon_Minifun.Reload"
 				"sound_empty"	"Weapon_Minifun.ClipEmpty"
 				"sound_double_shot"	"Weapon_Minifun.Fire"
@@ -8075,7 +8148,9 @@
 			"image_inventory"	"backpack/weapons/c_models/c_pocket_watch/parts/c_pocket_watch"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
+			"attach_to_hands"	"2"
 			"model_player"	"models/weapons/v_models/v_watch_pocket_spy.mdl"
+			"model_world"	""
 			"used_by_classes"
 			{
 				"spy"	"1"
@@ -8139,7 +8214,9 @@
 			"image_inventory"	"backpack/weapons/c_models/c_leather_watch/parts/c_leather_watch"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
+			"attach_to_hands"	"2"
 			"model_player"	"models/weapons/v_models/v_watch_leather_spy.mdl"
+			"model_world"	""
 			"used_by_classes"
 			{
 				"spy"	"1"
